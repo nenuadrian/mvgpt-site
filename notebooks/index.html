@@ -1,0 +1,353 @@
+<!DOCTYPE html><html lang="en-GB" data-astro-cid-hkbrpulz><head><script async src="https://www.googletagmanager.com/gtag/js?id=G-F16ZZFP5E4"></script><script>window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', "G-F16ZZFP5E4");</script><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Notebooks | mvGPT</title><meta name="description" content="Run each of mvGPT's 33 episodes in a Colab notebook: it clones the code at the episode's end and runs the episode's commands on Colab's GPU."><link rel="canonical" href="https://mvgpt.nenuadrian.com/notebooks/"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="mvGPT" href="/rss.xml"><link rel="sitemap" href="/sitemap.xml"><meta name="theme-color" content="#101215"><meta property="og:site_name" content="mvGPT"><meta property="og:type" content="website"><meta property="og:title" content="Notebooks"><meta property="og:description" content="Run each of mvGPT's 33 episodes in a Colab notebook: it clones the code at the episode's end and runs the episode's commands on Colab's GPU."><meta property="og:url" content="https://mvgpt.nenuadrian.com/notebooks/"><meta property="og:locale" content="en_GB"><meta name="twitter:card" content="summary"><style>@font-face{font-family:"aphrodite-display";src:url("/fonts/display-SpaceGrotesk-Medium.woff2") format("woff2");font-weight:500;font-style:normal;font-display:swap}
+@font-face{font-family:"aphrodite-display";src:url("/fonts/display-SpaceGrotesk-Bold.woff2") format("woff2");font-weight:700;font-style:normal;font-display:swap}
+:root{--bg:#101215;--bg-rgb:16 18 21;--surface:#14171b;--surface-2:#191d22;--line:#1f242b;--shadow:#272d36;--text:#e8ecf2;--heading:#eef2f8;--prose:#d8dce2;--muted:#a6aab0;--faint:#81868d;--ember:#9fb4ff;--ember-2:#a8e6ed;--on-ember:#14171b;--code:#9FB4FF;--font-display:"aphrodite-display", var(--font-ui);--font-ui:"Inter", -apple-system, 'Helvetica Neue', sans-serif;--font-mono:"JetBrains Mono", Menlo, monospace;--font-hand:"Caveat", 'Comic Sans MS', cursive}</style><style>/* mvGPT's website on top of aphrodite's: a near-black slate, a soft glow, titles in a periwinkle ->
+   white -> mint ramp, Space Grotesk throughout. aphrodite's own rules are in a cascade layer, so
+   these win over them; its markup is the same for both series, and site/components/ holds what's
+   mvGPT's alone (the brand, the heroes, the token field, the model to try, the player's icons). */
+
+/* Space Grotesk (public/fonts/, from @fontsource/space-grotesk 5.3.0, OFL). */
+@font-face {
+  font-family: 'Space Grotesk';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(/fonts/space-grotesk-latin-ext-400-normal.woff2) format('woff2');
+  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Space Grotesk';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(/fonts/space-grotesk-latin-400-normal.woff2) format('woff2');
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+@font-face {
+  font-family: 'Space Grotesk';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 500;
+  src: url(/fonts/space-grotesk-latin-ext-500-normal.woff2) format('woff2');
+  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Space Grotesk';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 500;
+  src: url(/fonts/space-grotesk-latin-500-normal.woff2) format('woff2');
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+@font-face {
+  font-family: 'Space Grotesk';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 600;
+  src: url(/fonts/space-grotesk-latin-ext-600-normal.woff2) format('woff2');
+  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Space Grotesk';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 600;
+  src: url(/fonts/space-grotesk-latin-600-normal.woff2) format('woff2');
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+@font-face {
+  font-family: 'Space Grotesk';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url(/fonts/space-grotesk-latin-ext-700-normal.woff2) format('woff2');
+  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Space Grotesk';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url(/fonts/space-grotesk-latin-700-normal.woff2) format('woff2');
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+
+:root {
+  --bg: #101215;
+  --bg-rgb: 16 18 21;
+  --surface: #15181c;
+  --surface-2: #1b1f24;
+  --line: #262a31;
+  --text: #e8ecf2;
+  --heading: var(--text);
+  --prose: #cfd3da;
+  --muted: #abadb0;
+  --faint: #7d8087;
+  --peri: #9fb4ff;
+  --white: #eef2f8;
+  --mint: #a8e6ed;
+  --brace: #8b9de8;
+  --ember: var(--peri);
+  --ember-2: var(--mint);
+  --on-ember: #101215;
+  --on-accent: #101215;
+  --code: var(--mint);
+  --grad: linear-gradient(100deg, var(--peri) 0%, var(--white) 50%, var(--mint) 100%);
+  --font-display: 'Space Grotesk', -apple-system, 'Helvetica Neue', sans-serif;
+  --font-ui: var(--font-display);
+  --font-mono: 'JetBrains Mono', Menlo, monospace;
+  /* The names our own parts use. */
+  --display: var(--font-display);
+  --ui: var(--font-ui);
+  --mono: var(--font-mono);
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  line-height: 1.1;
+}
+
+.display {
+  font-family: var(--font-display);
+  font-weight: 700;
+  color: inherit;
+  letter-spacing: -0.02em;
+  line-height: 1.02;
+  text-shadow: none;
+}
+
+/* Gradient title text, as on the thumbnails. */
+.grad {
+  width: fit-content;
+  background: var(--grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Kicker tags: small mono labels in thin outlines, the first in periwinkle. */
+.tags {
+  gap: 8px;
+}
+.tags > *,
+.tags > :last-child {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  padding: 0.5em 0.75em;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  background: rgb(16 18 21 / 0.6);
+}
+.tags > :first-child {
+  border-color: rgb(159 180 255 / 0.45);
+  color: var(--peri);
+}
+
+/* A hero with the soft glow behind its title. */
+.glow {
+  position: relative;
+  isolation: isolate;
+  border-bottom: 1px solid var(--line);
+  overflow: hidden;
+}
+.glow::before {
+  content: '';
+  position: absolute;
+  z-index: -2;
+  inset: -30% -10% -30% 25%;
+  background:
+    radial-gradient(closest-side at 55% 50%, rgb(159 180 255 / 0.1), transparent),
+    radial-gradient(closest-side at 75% 55%, rgb(168 230 237 / 0.06), transparent);
+  pointer-events: none;
+}
+
+.section-title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.6rem;
+  letter-spacing: -0.01em;
+}
+
+/* The bar: in the page's flow, frosted, sliding away while scrolling down. */
+.bar {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: rgb(16 18 21 / 0.72);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--line);
+  transition: transform 200ms ease;
+}
+.bar-inner {
+  padding-block: 14px;
+}
+.brand {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.3rem;
+  letter-spacing: -0.02em;
+  text-shadow: none;
+}
+.curly {
+  color: var(--brace);
+  font-weight: 400;
+}
+.curly:first-child {
+  margin-right: 0.08em;
+}
+.curly:last-child {
+  margin-left: 0.08em;
+}
+/* The links in a line on wider screens; on a phone they're aphrodite's menu, a link a row. */
+@media (min-width: 721px) {
+  .bar nav {
+    flex-wrap: nowrap;
+    gap: clamp(14px, 3vw, 28px);
+  }
+}
+.bar nav a {
+  color: var(--muted);
+}
+.bar nav a:hover,
+.menu:hover {
+  color: var(--white);
+}
+
+/* Episode cards: lifting with a glow. */
+.card {
+  overflow: hidden;
+  box-shadow: none;
+  transition:
+    transform 150ms ease,
+    border-color 150ms ease,
+    box-shadow 150ms ease;
+}
+.card:hover {
+  border-color: rgb(159 180 255 / 0.5);
+  box-shadow: 0 10px 40px -12px rgb(159 180 255 / 0.25);
+  transform: translateY(-2px);
+}
+.card .placeholder {
+  background: radial-gradient(closest-side, rgb(159 180 255 / 0.1), transparent) var(--bg);
+}
+.card .placeholder span,
+.player.draft .display {
+  background: var(--grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.card .placeholder span {
+  font-size: clamp(1.5rem, 3.4vw, 2rem);
+}
+.card .tags > * {
+  font-size: 0.78rem;
+  border-width: 1px;
+}
+.card h3 {
+  font-weight: 600;
+}
+
+/* The player: square, with a square play button, and a mini player that pops in. */
+.player {
+  overflow: hidden;
+  box-shadow: 0 20px 60px -24px rgb(159 180 255 / 0.25);
+}
+.player.draft {
+  background: radial-gradient(closest-side, rgb(159 180 255 / 0.1), transparent) var(--bg);
+}
+.player.draft p {
+  background: none;
+}
+.screen.docked {
+  z-index: 4;
+  animation: pop 180ms ease-out;
+}
+.docked .frame {
+  box-shadow:
+    0 18px 48px -12px rgb(0 0 0 / 0.7),
+    0 0 0 1px rgb(159 180 255 / 0.12);
+}
+@keyframes pop {
+  from {
+    opacity: 0;
+    scale: 0.96;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .screen.docked {
+    animation: none;
+  }
+}
+.close {
+  top: -11px;
+  right: -11px;
+}
+.corner .close {
+  right: -6px;
+}
+.close:hover {
+  color: var(--white);
+  border-color: rgb(159 180 255 / 0.5);
+}
+.close svg,
+.menu svg:not(.open-icon),
+.search-close svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: square;
+}
+.start .play {
+  width: 76px;
+  height: 76px;
+  color: var(--peri);
+  filter: drop-shadow(0 6px 24px rgb(0 0 0 / 0.5));
+  transition:
+    color 150ms ease,
+    scale 150ms ease;
+}
+.docked .start .play {
+  width: 48px;
+  height: 48px;
+}
+.start:hover .play,
+.start:focus-visible .play {
+  color: var(--mint);
+  scale: 1.06;
+}
+
+/* An episode page: quiet times, thin rules. */
+.time {
+  color: var(--faint);
+}
+a.time:hover {
+  color: var(--mint);
+  text-decoration: none;
+}
+.chapters {
+  border-left-width: 1px;
+}
+.chapters a:hover {
+  box-shadow: -2px 0 0 var(--peri);
+}
+.pager a:hover {
+  border-color: rgb(159 180 255 / 0.5);
+}
+
+/* Square corners everywhere, form controls too, whatever the browser draws by default. */
+button,
+input,
+textarea,
+select {
+  border-radius: 0;
+}
+</style><style>.hero[data-astro-cid-rvm3voet]{padding-block:100px 48px}h1[data-astro-cid-rvm3voet]{margin:0;font-size:clamp(3rem,10vw,5.5rem)}
+</style><link rel="stylesheet" href="/_astro/Base.4mH8VIvv.css"><style>.lead[data-astro-cid-w67ibp77]{max-width:46em;color:var(--muted);margin:40px 0 36px;line-height:1.6}.notebooks[data-astro-cid-w67ibp77]{gap:18px;margin:0 0 72px;padding:0;list-style:none;display:grid}.notebooks[data-astro-cid-w67ibp77] li[data-astro-cid-w67ibp77]{border-bottom:1px solid var(--line,#ffffff14);grid-template-columns:200px minmax(0,1fr);align-items:center;gap:20px;padding-bottom:18px;display:grid}@media (width<=620px){.notebooks[data-astro-cid-w67ibp77] li[data-astro-cid-w67ibp77]{grid-template-columns:1fr}}.thumb[data-astro-cid-w67ibp77] img[data-astro-cid-w67ibp77]{aspect-ratio:16/9;object-fit:cover;width:100%;height:auto;display:block}.label[data-astro-cid-w67ibp77]{font-family:var(--mono);color:var(--faint,var(--muted));margin:0 0 4px;font-size:.8rem}h2[data-astro-cid-w67ibp77]{margin:0 0 12px;font-size:1.15rem;line-height:1.3}h2[data-astro-cid-w67ibp77] a[data-astro-cid-w67ibp77]{color:inherit;text-decoration:none}h2[data-astro-cid-w67ibp77] a[data-astro-cid-w67ibp77]:hover{text-decoration:underline}.links[data-astro-cid-w67ibp77]{flex-wrap:wrap;align-items:center;gap:10px 20px;margin:0;display:flex}.links[data-astro-cid-w67ibp77] .colab[data-astro-cid-w67ibp77]{line-height:0}
+</style></head><body data-palette="{&quot;field&quot;:[&quot;#101215&quot;,&quot;#14171b&quot;,&quot;#191d22&quot;,&quot;#1f242b&quot;,&quot;#272d36&quot;,&quot;#343b47&quot;,&quot;#48526a&quot;,&quot;#6a77a0&quot;],&quot;ember&quot;:[&quot;#9fb4ff&quot;,&quot;#a8e6ed&quot;]}" data-astro-cid-hkbrpulz><header class="bar" data-astro-cid-hkbrpulz><div class="wrap bar-inner" data-astro-cid-hkbrpulz><a class="brand" href="/" data-astro-cid-hkbrpulz><span class="curly">{</span><span class="grad">mvGPT</span><span class="curly">}</span></a><div class="search" data-search data-astro-cid-hkbrpulz><form class="search-form" id="site-search" role="search" action="/" data-astro-cid-hkbrpulz><svg class="glass" viewBox="0 0 8 8" aria-hidden="true" shape-rendering="crispEdges" data-astro-cid-hkbrpulz><path d="M2 0h3v1h-3zM1 1h1v1h-1zM5 1h1v1h-1zM0 2h1v3h-1zM6 2h1v3h-1zM1 5h1v1h-1zM5 5h1v1h-1zM2 6h3v1h-3zM6 6h1v1h-1zM7 7h1v1h-1z" data-astro-cid-hkbrpulz></path></svg><input type="search" name="q" placeholder="Search episodes" aria-label="Search episodes" autocomplete="off" spellcheck="false" enterkeyhint="go" role="combobox" aria-expanded="false" aria-controls="search-results" aria-autocomplete="list" data-astro-cid-hkbrpulz><button type="button" class="search-close" aria-label="Close the search" data-astro-cid-hkbrpulz><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"></path></svg></button></form><ul class="results" id="search-results" role="listbox" aria-label="Episodes" hidden data-astro-cid-hkbrpulz></ul></div><button type="button" class="search-open" aria-label="Search" aria-expanded="false" aria-controls="site-search" data-astro-cid-hkbrpulz><svg class="glass" viewBox="0 0 8 8" aria-hidden="true" shape-rendering="crispEdges" data-astro-cid-hkbrpulz><path d="M2 0h3v1h-3zM1 1h1v1h-1zM5 1h1v1h-1zM0 2h1v3h-1zM6 2h1v3h-1zM1 5h1v1h-1zM5 5h1v1h-1zM2 6h3v1h-3zM6 6h1v1h-1zM7 7h1v1h-1z" data-astro-cid-hkbrpulz></path></svg></button><button type="button" class="menu" aria-expanded="false" aria-controls="site-nav" aria-label="Menu" data-astro-cid-hkbrpulz><svg class="open-icon" viewBox="0 0 8 7" aria-hidden="true" shape-rendering="crispEdges" data-astro-cid-hkbrpulz><path d="M0 0h8v1h-8zM0 3h8v1h-8zM0 6h8v1h-8z" data-astro-cid-hkbrpulz></path></svg><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"></path></svg></button><nav id="site-nav" aria-label="Site" data-astro-cid-hkbrpulz><a href="/" data-astro-cid-hkbrpulz>Home</a><a class="episodes" href="/episodes/" data-astro-cid-hkbrpulz>Episodes</a><a href="/about/" data-astro-cid-hkbrpulz>About</a><a href="https://www.youtube.com/playlist?list=PLR-9Y4UPbi8n5DURn9WMeMu3V_EJ7GD-A" data-astro-cid-hkbrpulz>YouTube</a><a href="https://github.com/nenuadrian/mvGPT" data-astro-cid-hkbrpulz>Code</a><a href="/notebooks/" data-astro-cid-hkbrpulz>Notebooks</a><a href="https://nenuadrian.github.io/mvGPT/" data-astro-cid-hkbrpulz>Docs</a><a href="https://huggingface.co/nenuadrian/mvGPT" data-astro-cid-hkbrpulz>Hugging Face</a></nav></div></header><header class="hero glow" data-astro-cid-rvm3voet><div class="wrap" data-astro-cid-rvm3voet><h1 class="display grad" data-astro-cid-rvm3voet>Notebooks</h1></div></header><main class="wrap" data-astro-cid-w67ibp77><p class="lead" data-astro-cid-w67ibp77>Each episode has a notebook that runs its code in Colab. It clones mvGPT at the episode's end, as the video leaves it, and runs the episode's commands on Colab's GPU, with the models earlier episodes trained coming from <a href="https://huggingface.co/nenuadrian/mvGPT-checkpoints" data-astro-cid-w67ibp77>the checkpoints on Hugging Face</a>. All of them are also in <a href="https://github.com/nenuadrian/mvGPT/tree/main/notebooks" data-astro-cid-w67ibp77>the repository's notebooks folder</a>.</p><ol class="notebooks" data-astro-cid-w67ibp77><li data-astro-cid-w67ibp77><a class="thumb" href="/ep001-architecture/" tabindex="-1" aria-hidden="true" data-astro-cid-w67ibp77><img src="/thumbs/ep001-architecture.a9f5d5d4ae-small.webp" alt="" loading="lazy" width="320" height="180" data-astro-cid-w67ibp77></a><div class="text" data-astro-cid-w67ibp77><p class="label" data-astro-cid-w67ibp77>Episode 01</p><h2 data-astro-cid-w67ibp77><a href="/ep001-architecture/" data-astro-cid-w67ibp77>Build a GPT from scratch in PyTorch</a></h2><p class="links" data-astro-cid-w67ibp77><a class="colab" href="https://colab.research.google.com/github/nenuadrian/mvGPT/blob/main/notebooks/ep001-architecture.ipynb" title="Run this episode's code in a Colab notebook" data-astro-cid-w67ibp77><img src="/colab-badge.svg" alt="Open in Colab" width="140" height="24" data-astro-cid-w67ibp77></a><a href="https://github.com/nenuadrian/mvGPT/blob/main/notebooks/ep001-architecture.ipynb" data-astro-cid-w67ibp77>The notebook on GitHub</a><a href="/ep001-architecture/" data-astro-cid-w67ibp77>The episode</a></p></div></li><li data-astro-cid-w67ibp77><a class="thumb" href="/ep002-pretraining/" tabindex="-1" aria-hidden="true" data-astro-cid-w67ibp77><img src="/thumbs/ep002-pretraining.faf0c6af5a-small.webp" alt="" loading="lazy" width="320" height="180" data-astro-cid-w67ibp77></a><div class="text" data-astro-cid-w67ibp77><p class="label" data-astro-cid-w67ibp77>Episode 02</p><h2 data-astro-cid-w67ibp77><a href="/ep002-pretraining/" data-astro-cid-w67ibp77>Pretraining a GPT from scratch in PyTorch</a></h2><p class="links" data-astro-cid-w67ibp77><a class="colab" href="https://colab.research.google.com/github/nenuadrian/mvGPT/blob/main/notebooks/ep002-pretraining.ipynb" title="Run this episode's code in a Colab notebook" data-astro-cid-w67ibp77><img src="/colab-badge.svg" alt="Open in Colab" width="140" height="24" data-astro-cid-w67ibp77></a><a href="https://github.com/nenuadrian/mvGPT/blob/main/notebooks/ep002-pretraining.ipynb" data-astro-cid-w67ibp77>The notebook on GitHub</a><a href="/ep002-pretraining/" data-astro-cid-w67ibp77>The episode</a></p></div></li><li data-astro-cid-w67ibp77><a class="thumb" href="/ep003-sft/" tabindex="-1" aria-hidden="true" data-astro-cid-w67ibp77><img src="/thumbs/ep003-sft.0941e35243-small.webp" alt="" loading="lazy" width="320" height="180" data-astro-cid-w67ibp77></a><div class="text" data-astro-cid-w67ibp77><p class="label" data-astro-cid-w67ibp77>Episode 03</p><h2 data-astro-cid-w67ibp77><a href="/ep003-sft/" data-astro-cid-w67ibp77>Fine-tuning a GPT to follow instructions with SFT</a></h2><p class="links" data-astro-cid-w67ibp77><a class="colab" href="https://colab.research.google.com/github/nenuadrian/mvGPT/blob/main/notebooks/ep003-sft.ipynb" title="Run this episode's code in a Colab notebook" data-astro-cid-w67ibp77><img src="/colab-badge.svg" alt="Open in Colab" width="140" height="24" data-astro-cid-w67ibp77></a><a href="https://github.com/nenuadrian/mvGPT/blob/main/notebooks/ep003-sft.ipynb" data-astro-cid-w67ibp77>The notebook on GitHub</a><a href="/ep003-sft/" data-astro-cid-w67ibp77>The episode</a></p></div></li><li data-astro-cid-w67ibp77><a class="thumb" href="/ep004-kv-cache/" tabindex="-1" aria-hidden="true" data-astro-cid-w67ibp77><img src="/thumbs/ep004-kv-cache.aa92af1816-small.webp" alt="" loading="lazy" width="320" height="180" data-astro-cid-w67ibp77></a><div class="text" data-astro-cid-w67ibp77><p class="label" data-astro-cid-w67ibp77>Episode 04</p><h2 data-astro-cid-w67ibp77><a href="/ep004-kv-cache/" data-astro-cid-w67ibp77>KV cache from scratch in PyTorch</a></h2><p class="links" data-astro-cid-w67ibp77><a class="colab" href="https://colab.research.google.com/github/nenuadrian/mvGPT/blob/main/notebooks/ep004-kv-cache.ipynb" title="Run this episode's code in a Colab notebook" data-astro-cid-w67ibp77><img src="/colab-badge.svg" alt="Open in Colab" width="140" height="24" data-astro-cid-w67ibp77></a><a href="https://github.com/nenuadrian/mvGPT/blob/main/notebooks/ep004-kv-cache.ipynb" data-astro-cid-w67ibp77>The notebook on GitHub</a><a href="/ep004-kv-cache/" data-astro-cid-w67ibp77>The episode</a></p></div></li><li data-astro-cid-w67ibp77><a class="thumb" href="/ep005-deploy/" tabindex="-1" aria-hidden="true" data-astro-cid-w67ibp77><img src="/thumbs/ep005-deploy.ea57a17866-small.webp" alt="" loading="lazy" width="320" height="180" data-astro-cid-w67ibp77></a><div class="text" data-astro-cid-w67ibp77><p class="label" data-astro-cid-w67ibp77>Episode 05</p><h2 data-astro-cid-w67ibp77><a href="/ep005-deploy/" data-astro-cid-w67ibp77>Deploy a GPT with Hugging Face, Gradio and a browser</a></h2><p class="links" data-astro-cid-w67ibp77><a class="colab" href="https://colab.research.google.com/github/nenuadrian/mvGPT/blob/main/notebooks/ep005-deploy.ipynb" title="Run this episode's code in a Colab notebook" data-astro-cid-w67ibp77><img src="/colab-badge.svg" alt="Open in Colab" width="140" height="24" data-astro-cid-w67ibp77></a><a href="https://github.com/nenuadrian/mvGPT/blob/main/notebooks/ep005-deploy.ipynb" data-astro-cid-w67ibp77>The notebook on GitHub</a><a href="/ep005-deploy/" data-astro-cid-w67ibp77>The episode</a></p></div></li><li data-astro-cid-w67ibp77><a class="thumb" href="/ep006-profiling/" tabindex="-1" aria-hidden="true" data-astro-cid-w67ibp77><img src="/thumbs/ep006-profiling.328dcd9048-small.webp" alt="" loading="lazy" width="320" height="180" data-astro-cid-w67ibp77></a><div class="text" data-astro-cid-w67ibp77><p class="label" data-astro-cid-w67ibp77>Episode 06</p><h2 data-astro-cid-w67ibp77><a href="/ep006-profiling/" data-astro-cid-w67ibp77>Profiling a GPT with PyTorch&#39;s profiler</a></h2><p class="links" data-astro-cid-w67ibp77><a class="colab" href="https://colab.research.google.com/github/nenuadrian/mvGPT/blob/main/notebooks/ep006-profiling.ipynb" title="Run this episode's code in a Colab notebook" data-astro-cid-w67ibp77><img src="/colab-badge.svg" alt="Open in Colab" width="140" height="24" data-astro-cid-w67ibp77></a><a href="https://github.com/nenuadrian/mvGPT/blob/main/notebooks/ep006-profiling.ipynb" data-astro-cid-w67ibp77>The notebook on GitHub</a><a href="/ep006-profiling/" data-astro-cid-w67ibp77>The episode</a></p></div></li><li data-astro-cid-w67ibp77><a class="thumb" href="/ep007-dpo/" tabindex="-1" aria-hidden="true" data-astro-cid-w67ibp77><img src="/thumbs/ep007-dpo.6810aa36b1-small.webp" alt="" loading="lazy" width="320" height="180" data-astro-cid-w67ibp77></a><div class="text" data-astro-cid-w67ibp77><p class="label" data-astro-cid-w67ibp77>Episode 07</p><h2 data-astro-cid-w67ibp77><a href="/ep007-dpo/" data-astro-cid-w67ibp77>Teaching a GPT from preferences with DPO</a></h2><p class="links" data-astro-cid-w67ibp77><a class="colab" href="https://colab.research.google.com/github/nenuadrian/mvGPT/blob/main/notebooks/ep007-dpo.ipynb" title="Run this episode's code in a Colab notebook" data-astro-cid-w67ibp77><img src="/colab-badge.svg" alt="Open in Colab" width="140" height="24" data-astro-cid-w67ibp77></a><a href="https://github.com/nenuadrian/mvGPT/blob/main/notebooks/ep007-dpo.ipynb" data-astro-cid-w67ibp77>The notebook on GitHub</a><a href="/ep007-dpo/" data-astro-cid-w67ibp77>The episode</a></p></div></li><li data-astro-cid-w67ibp77><a class="thumb" href="/ep008-ppo/" tabindex="-1" aria-hidden="true" data-astro-cid-w67ibp77><img src="/thumbs/ep008-ppo.cebb60a81f-small.webp" alt="" loading="lazy" width="320" height="180" data-astro-cid-w67ibp77></a><div class="text" data-astro-cid-w67ibp77><p class="label" data-astro-cid-w67ibp77>Episode 08</p><h2 data-astro-cid-w67ibp77><a href="/ep008-ppo/" data-astro-cid-w67ibp77>Reinforcement learning for a GPT with PPO</a></h2><p class="links" data-astro-cid-w67ibp77><a class="colab" href="https://colab.research.google.com/github/nenuadrian/mvGPT/blob/main/notebooks/ep008-ppo.ipynb" title="Run this episode's code in a Colab notebook" data-astro-cid-w67ibp77><img src="/colab-badge.svg" alt="Open in Colab" width="140" height="24" data-astro-cid-w67ibp77></a><a href="https://github.com/nenuadrian/mvGPT/blob/main/notebooks/ep008-ppo.ipynb" data-astro-cid-w67ibp77>The notebook on GitHub</a><a href="/ep008-ppo/" data-astro-cid-w67ibp77>The episode</a></p></div></li><li data-astro-cid-w67ibp77><a class="thumb" href="/ep009-lora/" tabindex="-1" aria-hidden="true" data-astro-cid-w67ibp77><img src="/thumbs/ep009-lora.c4c8338277-small.webp" alt="" loading="lazy" width="320" height="180" data-astro-cid-w67ibp77></a><div class="text" data-astro-cid-w67ibp77><p class="label" data-astro-cid-w67ibp77>Episode 09</p><h2 data-astro-cid-w67ibp77><a href="/ep009-lora/" data-astro-cid-w67ibp77>LoRA fine-tuning a GPT with 2% of its weights</a></h2><p class="links" data-astro-cid-w67ibp77><a class="colab" href="https://colab.research.google.com/github/nenuadrian/mvGPT/blob/main/notebooks/ep009-lora.ipynb" title="Run this episode's code in a Colab notebook" data-astro-cid-w67ibp77><img src="/colab-badge.svg" alt="Open in Colab" width="140" height="24" data-astro-cid-w67ibp77></a><a href="https://github.com/nenuadrian/mvGPT/blob/main/notebooks/ep009-lora.ipynb" data-astro-cid-w67ibp77>The notebook on GitHub</a><a href="/ep009-lora/" data-astro-cid-w67ibp77>The episode</a></p></div></li><li data-astro-cid-w67ibp77><a class="thumb" href="/ep010-rope/" tabindex="-1" aria-hidden="true" data-astro-cid-w67ibp77><img src="/thumbs/ep010-rope.fd93ffd1ae-small.webp" alt="" loading="lazy" width="320" height="180" data-astro-cid-w67ibp77></a><div class="text" data-astro-cid-w67ibp77><p class="label" data-astro-cid-w67ibp77>Episode 10</p><h2 data-astro-cid-w67ibp77><a href="/ep010-rope/" data-astro-cid-w67ibp77>Rotary position embeddings (RoPE) from scratch</a></h2><p class="links" data-astro-cid-w67ibp77><a class="colab" href="https://colab.research.google.com/github/nenuadrian/mvGPT/blob/main/notebooks/ep010-rope.ipynb" title="Run this episode's code in a Colab notebook" data-astro-cid-w67ibp77><img src="/colab-badge.svg" alt="Open in Colab" width="140" height="24" data-astro-cid-w67ibp77></a><a href="https://github.com/nenuadrian/mvGPT/blob/main/notebooks/ep010-rope.ipynb" data-astro-cid-w67ibp77>The notebook on GitHub</a><a href="/ep010-rope/" data-astro-cid-w67ibp77>The episode</a></p></div></li><li data-astro-cid-w67ibp77><a class="thumb" href="/ep011-bpe/" tabindex="-1" aria-hidden="true" data-astro-cid-w67ibp77><img src="/thumbs/ep011-bpe.3a4b0d14e3-small.webp" alt="" loading="lazy" width="320" height="180" data-astro-cid-w67ibp77></a><div class="text" data-astro-cid-w67ibp77><p class="label" data-astro-cid-w67ibp77>Episode 11</p><h2 data-astro-cid-w67ibp77><a href="/ep011-bpe/" data-astro-cid-w67ibp77>A byte-level BPE tokenizer for a GPT in C++</a></h2><p class="links" data-astro-cid-w67ibp77><a class="colab" href="https://colab.research.google.com/github/nenuadrian/mvGPT/blob/main/notebooks/ep011-bpe.ipynb" title="Run this episode's code in a Colab notebook" data-astro-cid-w67ibp77><img src="/colab-badge.svg" alt="Open in Colab" width="140" height="24" data-astro-cid-w67ibp77></a><a href="https://github.com/nenuadrian/mvGPT/blob/main/notebooks/ep011-bpe.ipynb" data-astro-cid-w67ibp77>The notebook on GitHub</a><a href="/ep011-bpe/" data-astro-cid-w67ibp77>The episode</a></p></div></li><li data-astro-cid-w67ibp77><a class="thumb" href="/ep012-distributed/" tabindex="-1" aria-hidden="true" data-astro-cid-w67ibp77><img src="/thumbs/ep012-distributed.88d7d4a1d5-small.webp" alt="" loading="lazy" width="320" height="180" data-astro-cid-w67ibp77></a><div class="text" data-astro-cid-w67ibp77><p class="label" data-astro-cid-w67ibp77>Episode 12</p><h2 data-astro-cid-w67ibp77><a href="/ep012-distributed/" data-astro-cid-w67ibp77>Distributed training in PyTorch on 4 GPUs with DDP</a></h2><p class="links" data-astro-cid-w67ibp77><a class="colab" href="https://colab.research.google.com/github/nenuadrian/mvGPT/blob/main/notebooks/ep012-distributed.ipynb" title="Run this episode's code in a Colab notebook" data-astro-cid-w67ibp77><img src="/colab-badge.svg" alt="Open in Colab" width="140" height="24" data-astro-cid-w67ibp77></a><a href="https://github.com/nenuadrian/mvGPT/blob/main/notebooks/ep012-distributed.ipynb" data-astro-cid-w67ibp77>The notebook on GitHub</a><a href="/ep012-distributed/" data-astro-cid-w67ibp77>The episode</a></p></div></li><li data-astro-cid-w67ibp77><a class="thumb" href="/ep013-flash-attention/" tabindex="-1" aria-hidden="true" data-astro-cid-w67ibp77><img src="/thumbs/ep013-flash-attention.30b14277a6-small.webp" alt="" loading="lazy" width="320" height="180" data-astro-cid-w67ibp77></a><div class="text" data-astro-cid-w67ibp77><p class="label" data-astro-cid-w67ibp77>Episode 13</p><h2 data-astro-cid-w67ibp77><a href="/ep013-flash-attention/" data-astro-cid-w67ibp77>Flash attention from scratch in PyTorch and Triton</a></h2><p class="links" data-astro-cid-w67ibp77><a class="colab" href="https://colab.research.google.com/github/nenuadrian/mvGPT/blob/main/notebooks/ep013-flash-attention.ipynb" title="Run this episode's code in a Colab notebook" data-astro-cid-w67ibp77><img src="/colab-badge.svg" alt="Open in Colab" width="140" height="24" data-astro-cid-w67ibp77></a><a href="https://github.com/nenuadrian/mvGPT/blob/main/notebooks/ep013-flash-attention.ipynb" data-astro-cid-w67ibp77>The notebook on GitHub</a><a href="/ep013-flash-attention/" data-astro-cid-w67ibp77>The episode</a></p></div></li><li data-astro-cid-w67ibp77><a class="thumb" href="/ep014-serving/" tabindex="-1" aria-hidden="true" data-astro-cid-w67ibp77><img src="/thumbs/ep014-serving.d75ff074fb-small.webp" alt="" loading="lazy" width="320" height="180" data-astro-cid-w67ibp77></a><div class="text" data-astro-cid-w67ibp77><p class="label" data-astro-cid-w67ibp77>Episode 14</p><h2 data-astro-cid-w67ibp77><a href="/ep014-serving/" data-astro-cid-w67ibp77>Batching to serve a GPT to many users at once</a></h2><p class="links" data-astro-cid-w67ibp77><a class="colab" href="https://colab.research.google.com/github/nenuadrian/mvGPT/blob/main/notebooks/ep014-serving.ipynb" title="Run this episode's code in a Colab notebook" data-astro-cid-w67ibp77><img src="/colab-badge.svg" alt="Open in Colab" width="140" height="24" data-astro-cid-w67ibp77></a><a href="https://github.com/nenuadrian/mvGPT/blob/main/notebooks/ep014-serving.ipynb" data-astro-cid-w67ibp77>The notebook on GitHub</a><a href="/ep014-serving/" data-astro-cid-w67ibp77>The episode</a></p></div></li><li data-astro-cid-w67ibp77><a class="thumb" href="/ep015-diffusion/" tabindex="-1" aria-hidden="true" data-astro-cid-w67ibp77><img src="/thumbs/ep015-diffusion.2f995c3da7-small.webp" alt="" loading="lazy" width="320" height="180" data-astro-cid-w67ibp77></a><div class="text" data-astro-cid-w67ibp77><p class="label" data-astro-cid-w67ibp77>Episode 15</p><h2 data-astro-cid-w67ibp77><a href="/ep015-diffusion/" data-astro-cid-w67ibp77>A text diffusion GPT that writes all at once</a></h2><p class="links" data-astro-cid-w67ibp77><a class="colab" href="https://colab.research.google.com/github/nenuadrian/mvGPT/blob/main/notebooks/ep015-diffusion.ipynb" title="Run this episode's code in a Colab notebook" data-astro-cid-w67ibp77><img src="/colab-badge.svg" alt="Open in Colab" width="140" height="24" data-astro-cid-w67ibp77></a><a href="https://github.com/nenuadrian/mvGPT/blob/main/notebooks/ep015-diffusion.ipynb" data-astro-cid-w67ibp77>The notebook on GitHub</a><a href="/ep015-diffusion/" data-astro-cid-w67ibp77>The episode</a></p></div></li><li data-astro-cid-w67ibp77><a class="thumb" href="/ep016-grpo/" tabindex="-1" aria-hidden="true" data-astro-cid-w67ibp77><img src="/thumbs/ep016-grpo.1383168856-small.webp" alt="" loading="lazy" width="320" height="180" data-astro-cid-w67ibp77></a><div class="text" data-astro-cid-w67ibp77><p class="label" data-astro-cid-w67ibp77>Episode 16</p><h2 data-astro-cid-w67ibp77><a href="/ep016-grpo/" data-astro-cid-w67ibp77>Reinforcement learning without a critic using GRPO</a></h2><p class="links" data-astro-cid-w67ibp77><a class="colab" href="https://colab.research.google.com/github/nenuadrian/mvGPT/blob/main/notebooks/ep016-grpo.ipynb" title="Run this episode's code in a Colab notebook" data-astro-cid-w67ibp77><img src="/colab-badge.svg" alt="Open in Colab" width="140" height="24" data-astro-cid-w67ibp77></a><a href="https://github.com/nenuadrian/mvGPT/blob/main/notebooks/ep016-grpo.ipynb" data-astro-cid-w67ibp77>The notebook on GitHub</a><a href="/ep016-grpo/" data-astro-cid-w67ibp77>The episode</a></p></div></li><li data-astro-cid-w67ibp77><a class="thumb" href="/ep017-modern-block/" tabindex="-1" aria-hidden="true" data-astro-cid-w67ibp77><img src="/thumbs/ep017-modern-block.896c82f2df-small.webp" alt="" loading="lazy" width="320" height="180" data-astro-cid-w67ibp77></a><div class="text" data-astro-cid-w67ibp77><p class="label" data-astro-cid-w67ibp77>Episode 17</p><h2 data-astro-cid-w67ibp77><a href="/ep017-modern-block/" data-astro-cid-w67ibp77>A modern GPT block with RMSNorm, SwiGLU and QK-norm</a></h2><p class="links" data-astro-cid-w67ibp77><a class="colab" href="https://colab.research.google.com/github/nenuadrian/mvGPT/blob/main/notebooks/ep017-modern-block.ipynb" title="Run this episode's code in a Colab notebook" data-astro-cid-w67ibp77><img src="/colab-badge.svg" alt="Open in Colab" width="140" height="24" data-astro-cid-w67ibp77></a><a href="https://github.com/nenuadrian/mvGPT/blob/main/notebooks/ep017-modern-block.ipynb" data-astro-cid-w67ibp77>The notebook on GitHub</a><a href="/ep017-modern-block/" data-astro-cid-w67ibp77>The episode</a></p></div></li><li data-astro-cid-w67ibp77><a class="thumb" href="/ep018-gqa/" tabindex="-1" aria-hidden="true" data-astro-cid-w67ibp77><img src="/thumbs/ep018-gqa.6b66ab3bf3-small.webp" alt="" loading="lazy" width="320" height="180" data-astro-cid-w67ibp77></a><div class="text" data-astro-cid-w67ibp77><p class="label" data-astro-cid-w67ibp77>Episode 18</p><h2 data-astro-cid-w67ibp77><a href="/ep018-gqa/" data-astro-cid-w67ibp77>Grouped-query attention for a smaller KV cache</a></h2><p class="links" data-astro-cid-w67ibp77><a class="colab" href="https://colab.research.google.com/github/nenuadrian/mvGPT/blob/main/notebooks/ep018-gqa.ipynb" title="Run this episode's code in a Colab notebook" data-astro-cid-w67ibp77><img src="/colab-badge.svg" alt="Open in Colab" width="140" height="24" data-astro-cid-w67ibp77></a><a href="https://github.com/nenuadrian/mvGPT/blob/main/notebooks/ep018-gqa.ipynb" data-astro-cid-w67ibp77>The notebook on GitHub</a><a href="/ep018-gqa/" data-astro-cid-w67ibp77>The episode</a></p></div></li><li data-astro-cid-w67ibp77><a class="thumb" href="/ep019-web/" tabindex="-1" aria-hidden="true" data-astro-cid-w67ibp77><img src="/thumbs/ep019-web.b6e51d386e-small.webp" alt="" loading="lazy" width="320" height="180" data-astro-cid-w67ibp77></a><div class="text" data-astro-cid-w67ibp77><p class="label" data-astro-cid-w67ibp77>Episode 19</p><h2 data-astro-cid-w67ibp77><a href="/ep019-web/" data-astro-cid-w67ibp77>Pretraining a GPT on the web overnight</a></h2><p class="links" data-astro-cid-w67ibp77><a class="colab" href="https://colab.research.google.com/github/nenuadrian/mvGPT/blob/main/notebooks/ep019-web.ipynb" title="Run this episode's code in a Colab notebook" data-astro-cid-w67ibp77><img src="/colab-badge.svg" alt="Open in Colab" width="140" height="24" data-astro-cid-w67ibp77></a><a href="https://github.com/nenuadrian/mvGPT/blob/main/notebooks/ep019-web.ipynb" data-astro-cid-w67ibp77>The notebook on GitHub</a><a href="/ep019-web/" data-astro-cid-w67ibp77>The episode</a></p></div></li><li data-astro-cid-w67ibp77><a class="thumb" href="/ep020-tools/" tabindex="-1" aria-hidden="true" data-astro-cid-w67ibp77><img src="/thumbs/ep020-tools.e975949360-small.webp" alt="" loading="lazy" width="320" height="180" data-astro-cid-w67ibp77></a><div class="text" data-astro-cid-w67ibp77><p class="label" data-astro-cid-w67ibp77>Episode 20</p><h2 data-astro-cid-w67ibp77><a href="/ep020-tools/" data-astro-cid-w67ibp77>LLM tool calling from scratch with a calculator</a></h2><p class="links" data-astro-cid-w67ibp77><a class="colab" href="https://colab.research.google.com/github/nenuadrian/mvGPT/blob/main/notebooks/ep020-tools.ipynb" title="Run this episode's code in a Colab notebook" data-astro-cid-w67ibp77><img src="/colab-badge.svg" alt="Open in Colab" width="140" height="24" data-astro-cid-w67ibp77></a><a href="https://github.com/nenuadrian/mvGPT/blob/main/notebooks/ep020-tools.ipynb" data-astro-cid-w67ibp77>The notebook on GitHub</a><a href="/ep020-tools/" data-astro-cid-w67ibp77>The episode</a></p></div></li><li data-astro-cid-w67ibp77><a class="thumb" href="/ep021-agent/" tabindex="-1" aria-hidden="true" data-astro-cid-w67ibp77><img src="/thumbs/ep021-agent.19b757c95c-small.webp" alt="" loading="lazy" width="320" height="180" data-astro-cid-w67ibp77></a><div class="text" data-astro-cid-w67ibp77><p class="label" data-astro-cid-w67ibp77>Episode 21</p><h2 data-astro-cid-w67ibp77><a href="/ep021-agent/" data-astro-cid-w67ibp77>AI agent from scratch, with subagents</a></h2><p class="links" data-astro-cid-w67ibp77><a class="colab" href="https://colab.research.google.com/github/nenuadrian/mvGPT/blob/main/notebooks/ep021-agent.ipynb" title="Run this episode's code in a Colab notebook" data-astro-cid-w67ibp77><img src="/colab-badge.svg" alt="Open in Colab" width="140" height="24" data-astro-cid-w67ibp77></a><a href="https://github.com/nenuadrian/mvGPT/blob/main/notebooks/ep021-agent.ipynb" data-astro-cid-w67ibp77>The notebook on GitHub</a><a href="/ep021-agent/" data-astro-cid-w67ibp77>The episode</a></p></div></li><li data-astro-cid-w67ibp77><a class="thumb" href="/ep022-long-context/" tabindex="-1" aria-hidden="true" data-astro-cid-w67ibp77><img src="/thumbs/ep022-long-context.79c7d479e6-small.webp" alt="" loading="lazy" width="320" height="180" data-astro-cid-w67ibp77></a><div class="text" data-astro-cid-w67ibp77><p class="label" data-astro-cid-w67ibp77>Episode 22</p><h2 data-astro-cid-w67ibp77><a href="/ep022-long-context/" data-astro-cid-w67ibp77>Long context LLM by stretching RoPE with YaRN</a></h2><p class="links" data-astro-cid-w67ibp77><a class="colab" href="https://colab.research.google.com/github/nenuadrian/mvGPT/blob/main/notebooks/ep022-long-context.ipynb" title="Run this episode's code in a Colab notebook" data-astro-cid-w67ibp77><img src="/colab-badge.svg" alt="Open in Colab" width="140" height="24" data-astro-cid-w67ibp77></a><a href="https://github.com/nenuadrian/mvGPT/blob/main/notebooks/ep022-long-context.ipynb" data-astro-cid-w67ibp77>The notebook on GitHub</a><a href="/ep022-long-context/" data-astro-cid-w67ibp77>The episode</a></p></div></li><li data-astro-cid-w67ibp77><a class="thumb" href="/ep023-optimizers/" tabindex="-1" aria-hidden="true" data-astro-cid-w67ibp77><img src="/thumbs/ep023-optimizers.e28cacad2f-small.webp" alt="" loading="lazy" width="320" height="180" data-astro-cid-w67ibp77></a><div class="text" data-astro-cid-w67ibp77><p class="label" data-astro-cid-w67ibp77>Episode 23</p><h2 data-astro-cid-w67ibp77><a href="/ep023-optimizers/" data-astro-cid-w67ibp77>Muon vs AdamW, Lion and Sophia in a fair race</a></h2><p class="links" data-astro-cid-w67ibp77><a class="colab" href="https://colab.research.google.com/github/nenuadrian/mvGPT/blob/main/notebooks/ep023-optimizers.ipynb" title="Run this episode's code in a Colab notebook" data-astro-cid-w67ibp77><img src="/colab-badge.svg" alt="Open in Colab" width="140" height="24" data-astro-cid-w67ibp77></a><a href="https://github.com/nenuadrian/mvGPT/blob/main/notebooks/ep023-optimizers.ipynb" data-astro-cid-w67ibp77>The notebook on GitHub</a><a href="/ep023-optimizers/" data-astro-cid-w67ibp77>The episode</a></p></div></li><li data-astro-cid-w67ibp77><a class="thumb" href="/ep024-knowledge-graph/" tabindex="-1" aria-hidden="true" data-astro-cid-w67ibp77><img src="/thumbs/ep024-knowledge-graph.62aad69d0e-small.webp" alt="" loading="lazy" width="320" height="180" data-astro-cid-w67ibp77></a><div class="text" data-astro-cid-w67ibp77><p class="label" data-astro-cid-w67ibp77>Episode 24</p><h2 data-astro-cid-w67ibp77><a href="/ep024-knowledge-graph/" data-astro-cid-w67ibp77>Our GPT writes Cypher to ask a graph database</a></h2><p class="links" data-astro-cid-w67ibp77><a class="colab" href="https://colab.research.google.com/github/nenuadrian/mvGPT/blob/main/notebooks/ep024-knowledge-graph.ipynb" title="Run this episode's code in a Colab notebook" data-astro-cid-w67ibp77><img src="/colab-badge.svg" alt="Open in Colab" width="140" height="24" data-astro-cid-w67ibp77></a><a href="https://github.com/nenuadrian/mvGPT/blob/main/notebooks/ep024-knowledge-graph.ipynb" data-astro-cid-w67ibp77>The notebook on GitHub</a><a href="/ep024-knowledge-graph/" data-astro-cid-w67ibp77>The episode</a></p></div></li><li data-astro-cid-w67ibp77><a class="thumb" href="/ep025-graph-agent/" tabindex="-1" aria-hidden="true" data-astro-cid-w67ibp77><img src="/thumbs/ep025-graph-agent.175c7ad094-small.webp" alt="" loading="lazy" width="320" height="180" data-astro-cid-w67ibp77></a><div class="text" data-astro-cid-w67ibp77><p class="label" data-astro-cid-w67ibp77>Episode 25</p><h2 data-astro-cid-w67ibp77><a href="/ep025-graph-agent/" data-astro-cid-w67ibp77>AI agent with a graph database and a calculator</a></h2><p class="links" data-astro-cid-w67ibp77><a class="colab" href="https://colab.research.google.com/github/nenuadrian/mvGPT/blob/main/notebooks/ep025-graph-agent.ipynb" title="Run this episode's code in a Colab notebook" data-astro-cid-w67ibp77><img src="/colab-badge.svg" alt="Open in Colab" width="140" height="24" data-astro-cid-w67ibp77></a><a href="https://github.com/nenuadrian/mvGPT/blob/main/notebooks/ep025-graph-agent.ipynb" data-astro-cid-w67ibp77>The notebook on GitHub</a><a href="/ep025-graph-agent/" data-astro-cid-w67ibp77>The episode</a></p></div></li><li data-astro-cid-w67ibp77><a class="thumb" href="/ep026-constrained-decoding/" tabindex="-1" aria-hidden="true" data-astro-cid-w67ibp77><img src="/thumbs/ep026-constrained-decoding.3e95024836-small.webp" alt="" loading="lazy" width="320" height="180" data-astro-cid-w67ibp77></a><div class="text" data-astro-cid-w67ibp77><p class="label" data-astro-cid-w67ibp77>Episode 26</p><h2 data-astro-cid-w67ibp77><a href="/ep026-constrained-decoding/" data-astro-cid-w67ibp77>Structured LLM output with constrained decoding</a></h2><p class="links" data-astro-cid-w67ibp77><a class="colab" href="https://colab.research.google.com/github/nenuadrian/mvGPT/blob/main/notebooks/ep026-constrained-decoding.ipynb" title="Run this episode's code in a Colab notebook" data-astro-cid-w67ibp77><img src="/colab-badge.svg" alt="Open in Colab" width="140" height="24" data-astro-cid-w67ibp77></a><a href="https://github.com/nenuadrian/mvGPT/blob/main/notebooks/ep026-constrained-decoding.ipynb" data-astro-cid-w67ibp77>The notebook on GitHub</a><a href="/ep026-constrained-decoding/" data-astro-cid-w67ibp77>The episode</a></p></div></li><li data-astro-cid-w67ibp77><a class="thumb" href="/ep027-speculative-decoding/" tabindex="-1" aria-hidden="true" data-astro-cid-w67ibp77><img src="/thumbs/ep027-speculative-decoding.67e749b042-small.webp" alt="" loading="lazy" width="320" height="180" data-astro-cid-w67ibp77></a><div class="text" data-astro-cid-w67ibp77><p class="label" data-astro-cid-w67ibp77>Episode 27</p><h2 data-astro-cid-w67ibp77><a href="/ep027-speculative-decoding/" data-astro-cid-w67ibp77>Speculative decoding from scratch</a></h2><p class="links" data-astro-cid-w67ibp77><a class="colab" href="https://colab.research.google.com/github/nenuadrian/mvGPT/blob/main/notebooks/ep027-speculative-decoding.ipynb" title="Run this episode's code in a Colab notebook" data-astro-cid-w67ibp77><img src="/colab-badge.svg" alt="Open in Colab" width="140" height="24" data-astro-cid-w67ibp77></a><a href="https://github.com/nenuadrian/mvGPT/blob/main/notebooks/ep027-speculative-decoding.ipynb" data-astro-cid-w67ibp77>The notebook on GitHub</a><a href="/ep027-speculative-decoding/" data-astro-cid-w67ibp77>The episode</a></p></div></li><li data-astro-cid-w67ibp77><a class="thumb" href="/ep028-attention/" tabindex="-1" aria-hidden="true" data-astro-cid-w67ibp77><img src="/thumbs/ep028-attention.e3d5d7eeb8-small.webp" alt="" loading="lazy" width="320" height="180" data-astro-cid-w67ibp77></a><div class="text" data-astro-cid-w67ibp77><p class="label" data-astro-cid-w67ibp77>Episode 28</p><h2 data-astro-cid-w67ibp77><a href="/ep028-attention/" data-astro-cid-w67ibp77>Attention heads in our GPT, seen and tested</a></h2><p class="links" data-astro-cid-w67ibp77><a class="colab" href="https://colab.research.google.com/github/nenuadrian/mvGPT/blob/main/notebooks/ep028-attention.ipynb" title="Run this episode's code in a Colab notebook" data-astro-cid-w67ibp77><img src="/colab-badge.svg" alt="Open in Colab" width="140" height="24" data-astro-cid-w67ibp77></a><a href="https://github.com/nenuadrian/mvGPT/blob/main/notebooks/ep028-attention.ipynb" data-astro-cid-w67ibp77>The notebook on GitHub</a><a href="/ep028-attention/" data-astro-cid-w67ibp77>The episode</a></p></div></li><li data-astro-cid-w67ibp77><a class="thumb" href="/ep029-hyena/" tabindex="-1" aria-hidden="true" data-astro-cid-w67ibp77><img src="/thumbs/ep029-hyena.3c05a62d86-small.webp" alt="" loading="lazy" width="320" height="180" data-astro-cid-w67ibp77></a><div class="text" data-astro-cid-w67ibp77><p class="label" data-astro-cid-w67ibp77>Episode 29</p><h2 data-astro-cid-w67ibp77><a href="/ep029-hyena/" data-astro-cid-w67ibp77>Hyena, a GPT without attention, measured</a></h2><p class="links" data-astro-cid-w67ibp77><a class="colab" href="https://colab.research.google.com/github/nenuadrian/mvGPT/blob/main/notebooks/ep029-hyena.ipynb" title="Run this episode's code in a Colab notebook" data-astro-cid-w67ibp77><img src="/colab-badge.svg" alt="Open in Colab" width="140" height="24" data-astro-cid-w67ibp77></a><a href="https://github.com/nenuadrian/mvGPT/blob/main/notebooks/ep029-hyena.ipynb" data-astro-cid-w67ibp77>The notebook on GitHub</a><a href="/ep029-hyena/" data-astro-cid-w67ibp77>The episode</a></p></div></li><li data-astro-cid-w67ibp77><a class="thumb" href="/ep030-trl/" tabindex="-1" aria-hidden="true" data-astro-cid-w67ibp77><img src="/thumbs/ep030-trl.532a9a0fe9-small.webp" alt="" loading="lazy" width="320" height="180" data-astro-cid-w67ibp77></a><div class="text" data-astro-cid-w67ibp77><p class="label" data-astro-cid-w67ibp77>Episode 30</p><h2 data-astro-cid-w67ibp77><a href="/ep030-trl/" data-astro-cid-w67ibp77>GRPO in Hugging Face TRL on our own small GPT</a></h2><p class="links" data-astro-cid-w67ibp77><a class="colab" href="https://colab.research.google.com/github/nenuadrian/mvGPT/blob/main/notebooks/ep030-trl.ipynb" title="Run this episode's code in a Colab notebook" data-astro-cid-w67ibp77><img src="/colab-badge.svg" alt="Open in Colab" width="140" height="24" data-astro-cid-w67ibp77></a><a href="https://github.com/nenuadrian/mvGPT/blob/main/notebooks/ep030-trl.ipynb" data-astro-cid-w67ibp77>The notebook on GitHub</a><a href="/ep030-trl/" data-astro-cid-w67ibp77>The episode</a></p></div></li><li data-astro-cid-w67ibp77><a class="thumb" href="/ep031-moe/" tabindex="-1" aria-hidden="true" data-astro-cid-w67ibp77><img src="/thumbs/ep031-moe.5e03a2b11d-small.webp" alt="" loading="lazy" width="320" height="180" data-astro-cid-w67ibp77></a><div class="text" data-astro-cid-w67ibp77><p class="label" data-astro-cid-w67ibp77>Episode 31</p><h2 data-astro-cid-w67ibp77><a href="/ep031-moe/" data-astro-cid-w67ibp77>Mixture of experts from scratch in PyTorch</a></h2><p class="links" data-astro-cid-w67ibp77><a class="colab" href="https://colab.research.google.com/github/nenuadrian/mvGPT/blob/main/notebooks/ep031-moe.ipynb" title="Run this episode's code in a Colab notebook" data-astro-cid-w67ibp77><img src="/colab-badge.svg" alt="Open in Colab" width="140" height="24" data-astro-cid-w67ibp77></a><a href="https://github.com/nenuadrian/mvGPT/blob/main/notebooks/ep031-moe.ipynb" data-astro-cid-w67ibp77>The notebook on GitHub</a><a href="/ep031-moe/" data-astro-cid-w67ibp77>The episode</a></p></div></li><li data-astro-cid-w67ibp77><a class="thumb" href="/ep033-sae/" tabindex="-1" aria-hidden="true" data-astro-cid-w67ibp77><img src="/thumbs/ep033-sae.1c91353598-small.webp" alt="" loading="lazy" width="320" height="180" data-astro-cid-w67ibp77></a><div class="text" data-astro-cid-w67ibp77><p class="label" data-astro-cid-w67ibp77>Episode 33</p><h2 data-astro-cid-w67ibp77><a href="/ep033-sae/" data-astro-cid-w67ibp77>Sparse autoencoder features inside our GPT</a></h2><p class="links" data-astro-cid-w67ibp77><a class="colab" href="https://colab.research.google.com/github/nenuadrian/mvGPT/blob/main/notebooks/ep033-sae.ipynb" title="Run this episode's code in a Colab notebook" data-astro-cid-w67ibp77><img src="/colab-badge.svg" alt="Open in Colab" width="140" height="24" data-astro-cid-w67ibp77></a><a href="https://github.com/nenuadrian/mvGPT/blob/main/notebooks/ep033-sae.ipynb" data-astro-cid-w67ibp77>The notebook on GitHub</a><a href="/ep033-sae/" data-astro-cid-w67ibp77>The episode</a></p></div></li><li data-astro-cid-w67ibp77><a class="thumb" href="/ep034-tokenizer/" tabindex="-1" aria-hidden="true" data-astro-cid-w67ibp77><img src="/thumbs/ep034-tokenizer.cdcd7cceb8-small.webp" alt="" loading="lazy" width="320" height="180" data-astro-cid-w67ibp77></a><div class="text" data-astro-cid-w67ibp77><p class="label" data-astro-cid-w67ibp77>Episode 34</p><h2 data-astro-cid-w67ibp77><a href="/ep034-tokenizer/" data-astro-cid-w67ibp77>Measuring and fixing our C++ BPE tokenizer</a></h2><p class="links" data-astro-cid-w67ibp77><a class="colab" href="https://colab.research.google.com/github/nenuadrian/mvGPT/blob/main/notebooks/ep034-tokenizer.ipynb" title="Run this episode's code in a Colab notebook" data-astro-cid-w67ibp77><img src="/colab-badge.svg" alt="Open in Colab" width="140" height="24" data-astro-cid-w67ibp77></a><a href="https://github.com/nenuadrian/mvGPT/blob/main/notebooks/ep034-tokenizer.ipynb" data-astro-cid-w67ibp77>The notebook on GitHub</a><a href="/ep034-tokenizer/" data-astro-cid-w67ibp77>The episode</a></p></div></li></ol></main><script type="module" src="/_astro/Base.astro_astro_type_script_index_0_lang.uHA48Xs6.js"></script><footer class="foot" data-astro-cid-hkbrpulz><div class="wrap foot-cols" data-astro-cid-hkbrpulz><div class="foot-about" data-astro-cid-hkbrpulz><a class="brand" href="/" data-astro-cid-hkbrpulz><span class="curly">{</span><span class="grad">mvGPT</span><span class="curly">}</span></a><p data-astro-cid-hkbrpulz>Understand language models from the ground up: the whole training pipeline, from pretraining to reinforcement learning, with evaluation, metrics and diagnostics.</p><a class="subscribe" href="https://www.youtube.com/@adrian-m-nenu?sub_confirmation=1" data-astro-cid-hkbrpulz><svg viewBox="0 0 8 6" aria-hidden="true" shape-rendering="crispEdges" data-astro-cid-hkbrpulz><path d="M1 0h6v1h1v4h-1v1h-6v-1h-1v-4h1zM3 1.5v3l2.5-1.5z" fill-rule="evenodd" data-astro-cid-hkbrpulz></path></svg>Subscribe on YouTube</a></div><nav aria-labelledby="foot-explore" data-astro-cid-hkbrpulz><p class="foot-h" id="foot-explore" data-astro-cid-hkbrpulz>Explore</p><ul data-astro-cid-hkbrpulz><li data-astro-cid-hkbrpulz><a href="/" data-astro-cid-hkbrpulz>Home</a></li><li data-astro-cid-hkbrpulz><a href="/episodes/" data-astro-cid-hkbrpulz>Episodes</a></li><li data-astro-cid-hkbrpulz><a href="/about/" data-astro-cid-hkbrpulz>About</a></li><li data-astro-cid-hkbrpulz><a href="/rss.xml" data-astro-cid-hkbrpulz>RSS feed</a></li></ul></nav><nav aria-labelledby="foot-links" data-astro-cid-hkbrpulz><p class="foot-h" id="foot-links" data-astro-cid-hkbrpulz>Resources</p><ul data-astro-cid-hkbrpulz><li data-astro-cid-hkbrpulz><a href="https://www.youtube.com/playlist?list=PLR-9Y4UPbi8n5DURn9WMeMu3V_EJ7GD-A" data-astro-cid-hkbrpulz>YouTube</a></li><li data-astro-cid-hkbrpulz><a href="https://github.com/nenuadrian/mvGPT" data-astro-cid-hkbrpulz>The code on GitHub</a></li><li data-astro-cid-hkbrpulz><a href="/notebooks/" data-astro-cid-hkbrpulz>The Colab notebooks</a></li><li data-astro-cid-hkbrpulz><a href="https://nenuadrian.github.io/mvGPT/" data-astro-cid-hkbrpulz>Docs</a></li><li data-astro-cid-hkbrpulz><a href="https://huggingface.co/nenuadrian/mvGPT" data-astro-cid-hkbrpulz>The models on Hugging Face</a></li></ul></nav><nav aria-labelledby="foot-series" data-astro-cid-hkbrpulz><p class="foot-h" id="foot-series" data-astro-cid-hkbrpulz>Series</p><ul data-astro-cid-hkbrpulz><li data-astro-cid-hkbrpulz><a href="https://nanommo.nenuadrian.com" data-astro-cid-hkbrpulz>nanoMMO</a></li><li data-astro-cid-hkbrpulz><a href="/" aria-current="page" class="here" data-astro-cid-hkbrpulz>mvGPT</a></li><li data-astro-cid-hkbrpulz><a href="https://smollergraph.nenuadrian.com" data-astro-cid-hkbrpulz>smollerGraph</a></li></ul></nav></div></footer></body></html>
