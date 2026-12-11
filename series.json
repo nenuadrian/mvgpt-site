@@ -4,11 +4,11 @@
   "description": "Understand language models from the ground up: the whole training pipeline, from pretraining to reinforcement learning, with evaluation, metrics and diagnostics.",
   "cover": "https://mvgpt.nenuadrian.com/cover.webp?v=90e0e34fb7",
   "url": "https://mvgpt.nenuadrian.com/",
-  "episodes": 35,
-  "hours": 16.8,
+  "episodes": 36,
+  "hours": 17.1,
   "latest": {
-    "title": "Our GPT's own GPU kernels in Mojo on a Mac",
-    "url": "https://mvgpt.nenuadrian.com/ep035-mojo/",
-    "thumb": "https://mvgpt.nenuadrian.com/thumbs/ep035-mojo.webp"
+    "title": "Checking a GPT's math from inside the training loop with pdb",
+    "url": "https://mvgpt.nenuadrian.com/ep036-pdb/",
+    "thumb": "https://mvgpt.nenuadrian.com/thumbs/ep036-pdb.webp"
   }
 }
