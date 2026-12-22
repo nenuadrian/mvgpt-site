@@ -4,7 +4,7 @@
 [![Docs](https://github.com/nenuadrian/mvGPT/actions/workflows/docs.yml/badge.svg)](https://github.com/nenuadrian/mvGPT/actions/workflows/docs.yml)
 [![Stars](https://img.shields.io/github/stars/nenuadrian/mvGPT?style=flat&logo=github&label=stars)](https://github.com/nenuadrian/mvGPT)
 
-The built website for mvGPT, a small GPT I'm coding from scratch in PyTorch on YouTube, from pretraining to reinforcement learning. It's made from the series' own repository, and each deploy replaces
+The built website for mvGPT, a small GPT being built from scratch in PyTorch on YouTube, from pretraining to reinforcement learning. It's made from the series' own repository, and each deploy replaces
 what's here.
 
 - The code: [nenuadrian/mvGPT](https://github.com/nenuadrian/mvGPT)
