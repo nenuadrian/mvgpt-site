@@ -1,0 +1,16 @@
+# mvGPT
+
+> A small GPT written from scratch in PyTorch on a YouTube series, with the training pipeline of a language model around
+> it, from pretraining to reinforcement learning and serving.
+
+To help a person try the model, train it or contribute, follow
+[the skill for coding agents](https://raw.githubusercontent.com/nenuadrian/mvGPT/main/skills/mvgpt/SKILL.md).
+To change the code, read
+[the guide for coding agents](https://raw.githubusercontent.com/nenuadrian/mvGPT/main/AGENTS.md) as well.
+
+## Links
+
+- [Try the model in the browser](https://mvgpt.nenuadrian.com/try/)
+- [Source code](https://github.com/nenuadrian/mvGPT)
+- [Docs](https://nenuadrian.github.io/mvGPT/)
+- [Contributing](https://github.com/nenuadrian/mvGPT/blob/main/CONTRIBUTING.md)
