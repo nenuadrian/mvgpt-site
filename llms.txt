@@ -12,5 +12,5 @@ To change the code, read
 
 - [Try the model in the browser](https://mvgpt.nenuadrian.com/try/)
 - [Source code](https://github.com/nenuadrian/mvGPT)
-- [Docs](https://nenuadrian.github.io/mvGPT/)
+- [Docs](https://mvgpt.nenuadrian.com/getting-started/)
 - [Contributing](https://github.com/nenuadrian/mvGPT/blob/main/CONTRIBUTING.md)
