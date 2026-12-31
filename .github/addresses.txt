@@ -47,6 +47,7 @@
 /ep034-tokenizer/
 /ep035-mojo/
 /ep036-pdb/
+/ep037-linear-attention/
 /ep038-slang-shaders/
 /episodes/
 /flash-attention/
