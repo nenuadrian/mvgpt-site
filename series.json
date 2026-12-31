@@ -4,11 +4,11 @@
   "description": "Understand language models from the ground up: the whole training pipeline, from pretraining to reinforcement learning, with evaluation, metrics and diagnostics.",
   "cover": "https://mvgpt.nenuadrian.com/cover.webp?v=90e0e34fb7",
   "url": "https://mvgpt.nenuadrian.com/",
-  "episodes": 36,
-  "hours": 17.1,
+  "episodes": 37,
+  "hours": 17.6,
   "latest": {
-    "title": "Checking a GPT's math from inside the training loop with pdb",
-    "url": "https://mvgpt.nenuadrian.com/ep036-pdb/",
-    "thumb": "https://mvgpt.nenuadrian.com/thumbs/ep036-pdb.webp"
+    "title": "Shaders for AI training with Slang",
+    "url": "https://mvgpt.nenuadrian.com/ep038-slang-shaders/",
+    "thumb": "https://mvgpt.nenuadrian.com/thumbs/ep038-slang-shaders.webp"
   }
 }
