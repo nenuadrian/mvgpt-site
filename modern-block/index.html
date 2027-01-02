@@ -1,0 +1,2854 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="RMSNorm, SwiGLU, QK-norm and a block without biases, as options taken from the papers that introduced them, with the parameters counted and tests against PyTorch.">
+      
+      
+        <meta name="author" content="Adrian Nenu">
+      
+      
+        <link rel="canonical" href="https://mvgpt.nenuadrian.com/modern-block/">
+      
+      
+        <link rel="prev" href="../rope/">
+      
+      
+        <link rel="next" href="../gqa/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/logo.svg">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+    
+  
+  <title>A modern transformer block | mvGPT</title>
+
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,300i,400,400i,700,700i%7CJetBrains+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Inter";--md-code-font:"JetBrains Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/theme.css?v=ba7281ba7a">
+    
+      <link rel="stylesheet" href="../assets/stylesheets/chat.css?v=316e5f5e2f">
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  
+    <meta property="og:site_name" content="mvGPT">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="A modern transformer block">
+    <meta property="og:description" content="RMSNorm, SwiGLU, QK-norm and a block without biases, as options taken from the papers that introduced them, with the parameters counted and tests against PyTorch.">
+    <meta property="og:url" content="https://mvgpt.nenuadrian.com/modern-block/">
+    <meta property="og:image" content="https://mvgpt.nenuadrian.com/assets/share.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+  
+  <link rel="alternate" type="application/rss+xml" title="mvGPT" href="https://mvgpt.nenuadrian.com/rss.xml">
+
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#a-modern-transformer-block" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+<header class="md-header" data-md-component="header">
+  <div class="md-header__inner">
+    <label class="md-header__button md-icon docs-menu" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <a class="docs-brand" href=".." data-md-component="logo">
+      <span translate="no"><i>{</i><b>mvGPT</b><i>}</i></span>
+    </a>
+    <nav class="docs-sections" aria-label="Sections" data-md-component="tabs">
+      
+        <a href="../getting-started/">Guide</a>
+      
+        <a href="../rope/" aria-current="true">Model</a>
+      
+        <a href="../bpe/">Training</a>
+      
+        <a href="../sft/">Fine-tuning</a>
+      
+        <a href="../diffusion/">Inference</a>
+      
+        <a href="../tools/">Agents</a>
+      
+      <a class="docs-elsewhere" href="https://mvgpt.nenuadrian.com/episodes/">Episodes</a>
+      
+        <a class="docs-elsewhere" href="../try/">Try it</a>
+      
+        <a class="docs-elsewhere" href="../about/">About</a>
+      
+    </nav>
+    <div class="docs-tools"><a class="docs-repo" href="https://github.com/nenuadrian/mvGPT" title="mvGPT on GitHub">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+        <span>GitHub</span>
+      </a>
+      <label class="md-header__button md-icon docs-search-button" for="__search">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.75"/><path d="m16 16 4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg>
+      </label>
+      <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.75"/><path d="m16 16 4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to dark"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to light"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.75"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg>
+      </label>
+    
+  
+</form>
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    </div>
+  </div>
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    mvGPT
+  </label>
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../try/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Try it
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../about/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    About
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Guide
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Guide
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../getting-started/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Getting started
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../notation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Notation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../pretraining/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Pretraining
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tracking/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Watching training
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../pdb/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Checking training with pdb
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../notebooks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Notebooks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../side-quests/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Side quests
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Model
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Model
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_1" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_5_1" id="__nav_5_1_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The transformer
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_1_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_5_1">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    The transformer
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../rope/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Rotary position embeddings
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    A modern transformer block
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    A modern transformer block
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+  
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#rmsnorm" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        RMSNorm
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#swiglu" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        SwiGLU
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#qk-norm" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        QK-norm
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#no-biases" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        No biases
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#in-the-code" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        In the code
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-parameter-count" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The parameter count
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#whats-left-out" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What's left out
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../gqa/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Grouped-query attention
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../kv-cache/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The KV cache
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../flash-attention/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Flash attention
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../moe/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    A mixture of experts
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../long-context/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    A longer context
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../hyena/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Hyena, without attention
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../linear-attention/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Linear attention
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_5_2" id="__nav_5_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Inside the model
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Inside the model
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../attention/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Attention heads and the logit lens
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../sae/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Features, with a sparse autoencoder
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_5_3" id="__nav_5_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    On a Mac
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    On a Mac
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../mlx/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Our GPT in MLX
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../mojo/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Our GPT's kernels in Mojo
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Training
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Training
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_1" >
+        
+          
+          <label class="md-nav__link" for="__nav_6_1" id="__nav_6_1_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tokenizers
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_1_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_1">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Tokenizers
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../bpe/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    A BPE tokenizer, in C++
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../bpe-measured/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The tokenizer, measured and fixed
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_6_2" id="__nav_6_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    At scale
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    At scale
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../web/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Pretraining on the web
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../distributed/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Training on several GPUs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../optimizers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Optimizers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../profiling/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Profiling
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Fine-tuning
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Fine-tuning
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../sft/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Supervised fine-tuning
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../lora/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    LoRA
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../dpo/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Preferences, with DPO
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ppo/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reinforcement learning, with PPO
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../grpo/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reinforcement learning, with GRPO
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../trl/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    GRPO, with Hugging Face's TRL
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8" >
+        
+          
+          <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Inference
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Inference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8_1" >
+        
+          
+          <label class="md-nav__link" for="__nav_8_1" id="__nav_8_1_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Generating text
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_8_1_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8_1">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Generating text
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../diffusion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Text diffusion
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../speculative-decoding/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Speculative decoding
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../constrained-decoding/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Constrained decoding
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_8_2" id="__nav_8_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Serving
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_8_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Serving
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../deploy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sharing and serving
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../serving/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Serving many at once
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9" >
+        
+          
+          <label class="md-nav__link" for="__nav_9" id="__nav_9_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Agents
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Agents
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tools/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tool use, a calculator
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../agent/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    An agent, with subagents
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../graph/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    A graph database, smollerGraph
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../graph-agent/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The agent asks the graph
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+    <li class="md-nav__item docs-nav-extra docs-nav-extra--first">
+      <a class="md-nav__link" href="https://mvgpt.nenuadrian.com/episodes/">Episodes</a>
+    </li>
+    <li class="md-nav__item docs-nav-extra">
+      <a class="md-nav__link" href="https://huggingface.co/nenuadrian/mvGPT">The models on Hugging Face</a>
+    </li>
+    <li class="md-nav__item docs-nav-extra">
+      <a class="md-nav__link" href="https://github.com/nenuadrian/mvGPT">GitHub repository</a>
+    </li>
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+  
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#rmsnorm" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        RMSNorm
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#swiglu" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        SwiGLU
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#qk-norm" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        QK-norm
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#no-biases" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        No biases
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#in-the-code" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        In the code
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-parameter-count" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The parameter count
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#whats-left-out" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What's left out
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+  
+                  
+
+
+  
+  
+
+
+<h1 id="a-modern-transformer-block">A modern transformer block<a class="headerlink" href="#a-modern-transformer-block" title="Permanent link">&para;</a></h1>
+<p>mvGPT's block follows GPT-2's: a LayerNorm before attention and another before the MLP, GELU in the
+MLP, and a bias in each of the block's linear layers and LayerNorms. Recent open models change that
+block in four ways, and mvGPT has each of them as an option:</p>
+<ul>
+<li><strong>RMSNorm</strong> in place of LayerNorm: each token's channels are divided by their root mean square,
+  with no mean subtracted and no bias.</li>
+<li><strong>SwiGLU</strong> in place of GELU's MLP: two projections go up, one through SiLU, and their product
+  comes back down.</li>
+<li><strong>QK-norm</strong>: an RMSNorm on each head's queries and keys, before their dot product.</li>
+<li><strong>No biases</strong>, in the linear layers or the norms.</li>
+</ul>
+<p>Two of them come together in <a href="https://arxiv.org/abs/2302.13971">LLaMA</a> (Touvron et al., 2023),
+whose section 2.2 lists pre-normalisation with RMSNorm, SwiGLU and <a href="../rope/">rotary position
+embeddings</a>. The biases went in <a href="https://arxiv.org/abs/2204.02311">PaLM</a> (Chowdhery et al.,
+2022), and the QK-norm that recent models cite is from
+<a href="https://arxiv.org/abs/2302.05442">ViT-22B</a> (Dehghani et al., 2023). The
+<a href="https://arxiv.org/abs/2505.09388">Qwen3 report</a> (2025) describes all of them in one paragraph:
+SwiGLU, RoPE, RMSNorm before each sublayer, no biases on the query, key and value projections, and
+QK-norm, for stable training.</p>
+<h2 id="rmsnorm">RMSNorm<a class="headerlink" href="#rmsnorm" title="Permanent link">&para;</a></h2>
+<p>A LayerNorm subtracts the mean of a token's <span class="arithmatex">\(n\)</span> channels, divides by their standard deviation,
+then applies a gain and a bias. RMSNorm, from <a href="https://arxiv.org/abs/1910.07467">Zhang and Sennrich,
+2019</a>, skips the mean and the bias:</p>
+<div class="arithmatex">\[
+\text{LayerNorm}(x)_i = \frac{x_i - \mu}{\sqrt{\sigma^2 + \epsilon}} \times g_i + b_i
+\qquad
+\text{RMSNorm}(x)_i = \frac{x_i}{\sqrt{\frac{1}{n}\sum_{j=1}^{n} x_j^2 + \epsilon}} \times g_i
+\]</div>
+<p>where <span class="arithmatex">\(\mu\)</span> and <span class="arithmatex">\(\sigma^2\)</span> are the channels' mean and variance. When the mean is zero, the two divide
+by equal amounts. The paper's hypothesis is that LayerNorm's re-centring isn't what makes it work,
+and in the experiments there RMSNorm did about as well as LayerNorm in 7% to 64% less time, depending on
+the model. It has half the parameters: a gain per channel, which starts at one.</p>
+<p><code>RMSNorm</code> in <a target="_blank" rel="noopener" href="https://github.com/nenuadrian/mvGPT/blob/main/mvgpt/model.py"><code>mvgpt/model.py</code></a> is written out, as
+GELU is: <code>x * torch.rsqrt(x.pow(2).mean(-1, keepdim=True) + eps) * weight</code>, with <span class="arithmatex">\(\epsilon = 10^{-6}\)</span>.
+It computes in float32 and casts back, as squaring in bfloat16, which <a target="_blank" rel="noopener" href="https://github.com/nenuadrian/mvGPT/blob/main/train/pretrain_ddp.py"><code>train/pretrain_ddp.py</code></a> trains in on
+NVIDIA GPUs, loses precision. PyTorch has it as <code>nn.RMSNorm</code> and <code>F.rms_norm</code>, which the tests
+compare it with. <code>norm_layer(config, size)</code> builds RMSNorm or LayerNorm, for the norms before
+attention and the MLP, and the final one.</p>
+<h2 id="swiglu">SwiGLU<a class="headerlink" href="#swiglu" title="Permanent link">&para;</a></h2>
+<p>A gated linear unit multiplies two projections of the input, element by element, one of them passed
+through a function first. <a href="https://arxiv.org/abs/2002.05202">Shazeer, 2020</a> tried several functions
+in the transformer's feed-forward layers, the MLP. SwiGLU uses Swish with <span class="arithmatex">\(\beta = 1\)</span>, which PyTorch
+calls SiLU, <span class="arithmatex">\(x\,\sigma(x)\)</span>:</p>
+<div class="arithmatex">\[
+\text{MLP}(x) = \text{GELU}(x W_\text{up})\, W_\text{down}
+\qquad\longrightarrow\qquad
+\text{MLP}(x) = \big(\text{SiLU}(x W_\text{gate}) \odot x W_\text{up}\big)\, W_\text{down}
+\]</div>
+<p>The SiLU side works as a gate: for each channel of each token, it scales the up projection by an
+amount computed from the input, with separate weights. With three matrices instead of two, the
+hidden layer is two thirds as wide, <span class="arithmatex">\(\frac{8}{3}d\)</span> in place of <span class="arithmatex">\(4d\)</span>, rounded up to a multiple of 64:
+1,024 for mvGPT's 384, so
+<span class="arithmatex">\(3 \times 384 \times 1{,}024\)</span> and <span class="arithmatex">\(2 \times 384 \times 1{,}536\)</span> are both 1,179,648 weights. In the
+paper's Table 1, after 524,288 steps, SwiGLU's held-out log-perplexity is 1.636, against 1.679 for
+GELU and 1.677 for ReLU, and GEGLU, with GELU as the gate, is a little lower, at 1.633. The paper
+offers no explanation for why, and attributes their success "to divine benevolence".</p>
+<p><code>silu</code> is written out next to <code>gelu</code>, and the MLP gets a <code>gate_proj</code> next to <code>up_proj</code> and
+<code>down_proj</code>, the names Hugging Face's Qwen3 code uses.</p>
+<h2 id="qk-norm">QK-norm<a class="headerlink" href="#qk-norm" title="Permanent link">&para;</a></h2>
+<p>Attention scores a query against a key as <span class="arithmatex">\(q k^\top / \sqrt{d_k}\)</span>, with <span class="arithmatex">\(d_k = 64\)</span>. Nothing bounds
+that score: if the query and key projections grow, the score grows with the square of their size.
+<a href="https://arxiv.org/abs/2302.05442">Dehghani et al., 2023</a> saw their vision transformers of about 8
+billion parameters diverge after a few thousand steps, with attention logits past 50,000 and
+attention weights almost one-hot, and fixed it by normalising the queries and keys before the dot
+product. <a href="https://arxiv.org/abs/2309.14322">Wortsman et al., 2023</a> found the same instability in
+small models trained at high learning rates (9.4 million parameters, at a learning rate of 0.1), and
+the same fix working there. An earlier form, <a href="https://arxiv.org/abs/2010.04245">Henry et al., 2020</a>,
+normalised queries and keys to unit length, so each score is a cosine, and scaled them by a learned
+parameter instead of <span class="arithmatex">\(1/\sqrt{d_k}\)</span>.</p>
+<p>mvGPT normalises with RMSNorm, as <a href="https://arxiv.org/abs/2501.00656">OLMo 2</a> does, and keeps
+<span class="arithmatex">\(1/\sqrt{d_k}\)</span>:</p>
+<div class="arithmatex">\[
+\text{softmax}\left(\frac{\text{RMSNorm}(q)\;\text{RMSNorm}(k)^\top}{\sqrt{d_k}}\right) v
+\]</div>
+<p>With the gains at one, an RMSNorm gives each head's query and key a length of <span class="arithmatex">\(\sqrt{64} = 8\)</span>, so a
+score lies between <span class="arithmatex">\(-8\)</span> and <span class="arithmatex">\(8\)</span>, however large the projections' weights. The learned gains can
+still sharpen attention. <code>q_norm</code> and <code>k_norm</code> act on each head's 64 channels (their gains shared by
+the heads), after the queries and keys are split into heads and before rotary embeddings turn them,
+as in Hugging Face's Qwen3 code. A rotation keeps a vector's length, so the bound holds after it,
+and the KV cache keeps keys that are normalised and rotated.</p>
+<h2 id="no-biases">No biases<a class="headerlink" href="#no-biases" title="Permanent link">&para;</a></h2>
+<p>In PaLM, "No biases were used in any of the dense kernels or layer norms", which the authors found
+made training more stable for large models. ViT-22B dropped the biases of the query, key and value
+projections and of the LayerNorms, for 3% better use of the accelerators, but kept those of the MLP,
+which they found better for quality. <code>bias</code> has been a field of <code>GPTConfig</code> since the first episode,
+true by default.</p>
+<h2 id="in-the-code">In the code<a class="headerlink" href="#in-the-code" title="Permanent link">&para;</a></h2>
+<p>Each change is a field of <code>GPTConfig</code>, so a checkpoint saved before them loads as the original
+block:</p>
+<table data-phone="rows" data-columns="3" role="table">
+<thead role="rowgroup">
+<tr role="row">
+<th role="columnheader">Field</th>
+<th role="columnheader">Default</th>
+<th role="columnheader">What it does</th>
+</tr>
+</thead>
+<tbody role="rowgroup">
+<tr role="row">
+<td role="cell" data-label="Field"><code>rmsnorm</code></td>
+<td role="cell" data-label="Default"><code>False</code></td>
+<td role="cell" data-label="What it does">RMSNorm in place of each LayerNorm</td>
+</tr>
+<tr role="row">
+<td role="cell" data-label="Field"><code>swiglu</code></td>
+<td role="cell" data-label="Default"><code>False</code></td>
+<td role="cell" data-label="What it does">the gated MLP, <span class="arithmatex">\(\frac{8}{3}d\)</span> wide, rounded up to a multiple of 64</td>
+</tr>
+<tr role="row">
+<td role="cell" data-label="Field"><code>qk_norm</code></td>
+<td role="cell" data-label="Default"><code>False</code></td>
+<td role="cell" data-label="What it does">RMSNorms on each head's queries and keys</td>
+</tr>
+<tr role="row">
+<td role="cell" data-label="Field"><code>bias</code></td>
+<td role="cell" data-label="Default"><code>True</code></td>
+<td role="cell" data-label="What it does">biases in the linear layers and the norms</td>
+</tr>
+<tr role="row">
+<td role="cell" data-label="Field"><code>rope</code></td>
+<td role="cell" data-label="Default"><code>False</code></td>
+<td role="cell" data-label="What it does"><a href="../rope/">rotary position embeddings</a></td>
+</tr>
+</tbody>
+</table>
+<p><code>--modern</code> on <a target="_blank" rel="noopener" href="https://github.com/nenuadrian/mvGPT/blob/main/train/pretrain.py"><code>train/pretrain.py</code></a>, <a target="_blank" rel="noopener" href="https://github.com/nenuadrian/mvGPT/blob/main/train/pretrain_ddp.py"><code>train/pretrain_ddp.py</code></a> and <a target="_blank" rel="noopener" href="https://github.com/nenuadrian/mvGPT/blob/main/evaluate/summary.py"><code>evaluate/summary.py</code></a> turns on <code>rmsnorm</code>, <code>swiglu</code> and
+<code>qk_norm</code>, and turns off <code>bias</code>; rotary embeddings stay a separate flag, <code>--rope</code>.</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>python<span class="w"> </span>evaluate/summary.py<span class="w"> </span>--rope<span class="w"> </span>--modern<span class="w">   </span><span class="c1"># the modern block's modules and parameters</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>python<span class="w"> </span>train/pretrain.py<span class="w"> </span><span class="m">10</span><span class="w"> </span>--rope<span class="w"> </span>--modern<span class="w">  </span><span class="c1"># ten minutes of pretraining with it, to checkpoints/pretrain-rope-modern</span>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>python<span class="w"> </span>-m<span class="w"> </span>pytest<span class="w"> </span>tests/test_block.py<span class="w"> </span>-v
+</span></code></pre></div>
+<p><code>train/pretrain_ddp.py --modern</code> saves to <code>checkpoints/pretrain-ddp-modern</code>, unless <code>--name</code> says
+otherwise, so it doesn't overwrite <code>pretrain-ddp</code>.</p>
+<p><a target="_blank" rel="noopener" href="https://github.com/nenuadrian/mvGPT/blob/main/tests/test_block.py"><code>tests/test_block.py</code></a> checks
+that:</p>
+<ul>
+<li><code>RMSNorm</code> matches <code>F.rms_norm</code>, and gives each token's channels a root mean square of one;</li>
+<li>without biases, the SwiGLU MLP and the GELU MLP have as many parameters;</li>
+<li>with QK-norm, scaling the query and key projections' weights by ten leaves attention's output
+  unchanged, and without it, changes it;</li>
+<li>the modern model, with rotary embeddings, gives the logits of the whole sequence when it runs a
+  token at a time with the KV cache;</li>
+<li>a config saved before these fields existed builds the original block, with the same 14,585,856
+  parameters, and the modern block has 24,960 fewer, with rotary embeddings.</li>
+</ul>
+<h2 id="the-parameter-count">The parameter count<a class="headerlink" href="#the-parameter-count" title="Permanent link">&para;</a></h2>
+<p>The changes leave the model about as large as it was. Per block:</p>
+<table data-phone="rows" data-columns="3" role="table">
+<thead role="rowgroup">
+<tr role="row">
+<th role="columnheader"></th>
+<th role="columnheader">GPT-2's block</th>
+<th role="columnheader">Modern block</th>
+</tr>
+</thead>
+<tbody role="rowgroup">
+<tr role="row">
+<td role="cell">Norms</td>
+<td role="cell" data-label="GPT-2&#x27;s block"><span class="arithmatex">\(2 \times (384 + 384) = 1{,}536\)</span></td>
+<td role="cell" data-label="Modern block"><span class="arithmatex">\(2 \times 384 = 768\)</span></td>
+</tr>
+<tr role="row">
+<td role="cell">Attention</td>
+<td role="cell" data-label="GPT-2&#x27;s block"><span class="arithmatex">\(4 \times (384^2 + 384) = 591{,}360\)</span></td>
+<td role="cell" data-label="Modern block"><span class="arithmatex">\(4 \times 384^2 = 589{,}824\)</span></td>
+</tr>
+<tr role="row">
+<td role="cell">QK-norm</td>
+<td role="cell" data-label="GPT-2&#x27;s block"></td>
+<td role="cell" data-label="Modern block"><span class="arithmatex">\(2 \times 64 = 128\)</span></td>
+</tr>
+<tr role="row">
+<td role="cell">MLP</td>
+<td role="cell" data-label="GPT-2&#x27;s block"><span class="arithmatex">\(2 \times 384 \times 1{,}536 + 1{,}536 + 384 = 1{,}181{,}568\)</span></td>
+<td role="cell" data-label="Modern block"><span class="arithmatex">\(3 \times 384 \times 1{,}024 = 1{,}179{,}648\)</span></td>
+</tr>
+<tr role="row">
+<td role="cell">A block</td>
+<td role="cell" data-label="GPT-2&#x27;s block">1,774,464</td>
+<td role="cell" data-label="Modern block">1,770,368</td>
+</tr>
+</tbody>
+</table>
+<p>A modern block has 4,096 fewer parameters: 4,224 biases go, and QK-norm adds 128 gains. For the
+whole model, the token embeddings (10,000 × 384, shared with the head), six blocks and the final norm:</p>
+<table data-phone="grid" data-columns="3">
+<thead>
+<tr>
+<th></th>
+<th>GPT-2's block</th>
+<th>Modern block</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>With rotary embeddings</td>
+<td>14,487,552</td>
+<td>14,462,592</td>
+</tr>
+<tr>
+<td>With learned positions (+98,304)</td>
+<td>14,585,856</td>
+<td>14,560,896</td>
+</tr>
+</tbody>
+</table>
+<p>That's 24,960 fewer, about 0.17% of the model.</p>
+<h2 id="whats-left-out">What's left out<a class="headerlink" href="#whats-left-out" title="Permanent link">&para;</a></h2>
+<p>The papers' reasons were measured on their models: RMSNorm's speed on their GPUs, SwiGLU's
+loss in Shazeer's T5 setup, QK-norm against the divergence of an 8-billion-parameter model.
+Whether each change helps a model of mvGPT's size is a question for a training run. Recent models
+also change more than this: Qwen3 has grouped query attention, PaLM runs attention and the MLP in
+parallel, and OLMo 2 normalises the outputs of attention and the MLP instead of their inputs. Andrej Karpathy's
+<a href="https://github.com/karpathy/nanochat">nanochat</a> makes some of these choices differently: QK-norm,
+an RMSNorm with no learnable parameters and no biases, but ReLU squared in a <span class="arithmatex">\(4d\)</span> MLP in place of
+SwiGLU.</p>
+
+
+
+
+
+
+
+  
+  
+
+
+
+
+
+
+                
+  
+<footer class="docs-foot">
+  
+    <nav class="docs-pager" aria-label="Previous and next page">
+      
+        <a href="../rope/" rel="prev">
+          <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>Rotary position embeddings</span>
+        </a>
+      
+      
+        <a href="../gqa/" rel="next">
+          <span>Grouped-query attention</span>
+          <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="m6 3 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+      
+    </nav>
+  
+  <div class="docs-links">
+    <a href="https://github.com/nenuadrian/mvGPT/edit/main/docs/modern-block.md">Edit this page</a>
+    
+      <a class="docs-push" href="https://github.com/nenuadrian/mvGPT">GitHub</a>
+    
+      <a href="https://discord.gg/VYERpfXXru">Discord</a>
+    
+      <a href="https://huggingface.co/nenuadrian/mvGPT">Hugging Face</a>
+    
+      <a href="https://www.youtube.com/playlist?list=PLR-9Y4UPbi8n5DURn9WMeMu3V_EJ7GD-A">The series on YouTube</a>
+    
+      <a href="https://nanommo.github.io">nanoMMO</a>
+    
+      <a href="https://smollergraph.github.io">smollerGraph</a>
+    
+  </div>
+</footer>
+
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+      <div class="md-progress" data-md-component="progress" role="progressbar"></div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.tabs", "navigation.tabs.sticky", "navigation.instant", "navigation.instant.progress", "navigation.tracking", "navigation.sections", "toc.follow", "search.suggest", "search.highlight", "content.code.copy", "content.tabs.link"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+        <script src="../assets/javascripts/hello.js?v=9061bbb05b"></script>
+      
+        <script src="../assets/javascripts/search-key.js?v=4ded079394"></script>
+      
+        <script src="../assets/javascripts/zoom.js?v=0ee1c72d0f"></script>
+      
+        <script src="../assets/javascripts/diagrams.js?v=c6a3fa3bec"></script>
+      
+        <script src="../assets/javascripts/math.js?v=cc7582b582"></script>
+      
+        <script src="../assets/javascripts/tables.js?v=05f89cd2da"></script>
+      
+        <script src="../assets/javascripts/home.js?v=5939b3649f"></script>
+      
+        <script src="../assets/javascripts/model.js?v=7063450898"></script>
+      
+        <script src="../assets/javascripts/chat.js?v=36acc19bef"></script>
+      
+    
+  </body>
+</html>

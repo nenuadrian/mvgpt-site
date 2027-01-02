@@ -1,0 +1,2871 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Long convolutions computed with the FFT between two gates, a hybrid with attention, and our attention models against it on speed, loss, long context and recall.">
+      
+      
+        <meta name="author" content="Adrian Nenu">
+      
+      
+        <link rel="canonical" href="https://mvgpt.nenuadrian.com/hyena/">
+      
+      
+        <link rel="prev" href="../long-context/">
+      
+      
+        <link rel="next" href="../linear-attention/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/logo.svg">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+    
+  
+  <title>Hyena, without attention | mvGPT</title>
+
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,300i,400,400i,700,700i%7CJetBrains+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Inter";--md-code-font:"JetBrains Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/theme.css?v=ba7281ba7a">
+    
+      <link rel="stylesheet" href="../assets/stylesheets/chat.css?v=316e5f5e2f">
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  
+    <meta property="og:site_name" content="mvGPT">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Hyena, without attention">
+    <meta property="og:description" content="Long convolutions computed with the FFT between two gates, a hybrid with attention, and our attention models against it on speed, loss, long context and recall.">
+    <meta property="og:url" content="https://mvgpt.nenuadrian.com/hyena/">
+    <meta property="og:image" content="https://mvgpt.nenuadrian.com/assets/share.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+  
+  <link rel="alternate" type="application/rss+xml" title="mvGPT" href="https://mvgpt.nenuadrian.com/rss.xml">
+
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#hyena-a-gpt-without-attention" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+<header class="md-header" data-md-component="header">
+  <div class="md-header__inner">
+    <label class="md-header__button md-icon docs-menu" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <a class="docs-brand" href=".." data-md-component="logo">
+      <span translate="no"><i>{</i><b>mvGPT</b><i>}</i></span>
+    </a>
+    <nav class="docs-sections" aria-label="Sections" data-md-component="tabs">
+      
+        <a href="../getting-started/">Guide</a>
+      
+        <a href="../rope/" aria-current="true">Model</a>
+      
+        <a href="../bpe/">Training</a>
+      
+        <a href="../sft/">Fine-tuning</a>
+      
+        <a href="../diffusion/">Inference</a>
+      
+        <a href="../tools/">Agents</a>
+      
+      <a class="docs-elsewhere" href="https://mvgpt.nenuadrian.com/episodes/">Episodes</a>
+      
+        <a class="docs-elsewhere" href="../try/">Try it</a>
+      
+        <a class="docs-elsewhere" href="../about/">About</a>
+      
+    </nav>
+    <div class="docs-tools"><a class="docs-repo" href="https://github.com/nenuadrian/mvGPT" title="mvGPT on GitHub">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+        <span>GitHub</span>
+      </a>
+      <label class="md-header__button md-icon docs-search-button" for="__search">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.75"/><path d="m16 16 4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg>
+      </label>
+      <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.75"/><path d="m16 16 4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to dark"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to light"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.75"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg>
+      </label>
+    
+  
+</form>
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    </div>
+  </div>
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    mvGPT
+  </label>
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../try/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Try it
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../about/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    About
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Guide
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Guide
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../getting-started/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Getting started
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../notation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Notation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../pretraining/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Pretraining
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tracking/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Watching training
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../pdb/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Checking training with pdb
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../notebooks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Notebooks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../side-quests/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Side quests
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Model
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Model
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_1" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_5_1" id="__nav_5_1_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The transformer
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_1_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_5_1">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    The transformer
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../rope/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Rotary position embeddings
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../modern-block/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    A modern transformer block
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../gqa/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Grouped-query attention
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../kv-cache/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The KV cache
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../flash-attention/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Flash attention
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../moe/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    A mixture of experts
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../long-context/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    A longer context
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Hyena, without attention
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Hyena, without attention
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+  
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#attention-and-hyena-as-matrices" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Attention and Hyena, as matrices
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-convolution-with-the-fft" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The convolution, with the FFT
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-filter" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The filter
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#writing-one-token-at-a-time" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Writing, one token at a time
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-we-measured" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What we measured
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#running-it" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Running it
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../linear-attention/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Linear attention
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_5_2" id="__nav_5_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Inside the model
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Inside the model
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../attention/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Attention heads and the logit lens
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../sae/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Features, with a sparse autoencoder
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_5_3" id="__nav_5_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    On a Mac
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    On a Mac
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../mlx/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Our GPT in MLX
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../mojo/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Our GPT's kernels in Mojo
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Training
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Training
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_1" >
+        
+          
+          <label class="md-nav__link" for="__nav_6_1" id="__nav_6_1_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tokenizers
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_1_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_1">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Tokenizers
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../bpe/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    A BPE tokenizer, in C++
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../bpe-measured/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The tokenizer, measured and fixed
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_6_2" id="__nav_6_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    At scale
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    At scale
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../web/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Pretraining on the web
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../distributed/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Training on several GPUs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../optimizers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Optimizers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../profiling/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Profiling
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Fine-tuning
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Fine-tuning
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../sft/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Supervised fine-tuning
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../lora/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    LoRA
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../dpo/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Preferences, with DPO
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ppo/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reinforcement learning, with PPO
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../grpo/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reinforcement learning, with GRPO
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../trl/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    GRPO, with Hugging Face's TRL
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8" >
+        
+          
+          <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Inference
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Inference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8_1" >
+        
+          
+          <label class="md-nav__link" for="__nav_8_1" id="__nav_8_1_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Generating text
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_8_1_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8_1">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Generating text
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../diffusion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Text diffusion
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../speculative-decoding/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Speculative decoding
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../constrained-decoding/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Constrained decoding
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_8_2" id="__nav_8_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Serving
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_8_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Serving
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../deploy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sharing and serving
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../serving/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Serving many at once
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9" >
+        
+          
+          <label class="md-nav__link" for="__nav_9" id="__nav_9_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Agents
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Agents
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tools/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tool use, a calculator
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../agent/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    An agent, with subagents
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../graph/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    A graph database, smollerGraph
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../graph-agent/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The agent asks the graph
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+    <li class="md-nav__item docs-nav-extra docs-nav-extra--first">
+      <a class="md-nav__link" href="https://mvgpt.nenuadrian.com/episodes/">Episodes</a>
+    </li>
+    <li class="md-nav__item docs-nav-extra">
+      <a class="md-nav__link" href="https://huggingface.co/nenuadrian/mvGPT">The models on Hugging Face</a>
+    </li>
+    <li class="md-nav__item docs-nav-extra">
+      <a class="md-nav__link" href="https://github.com/nenuadrian/mvGPT">GitHub repository</a>
+    </li>
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+  
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#attention-and-hyena-as-matrices" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Attention and Hyena, as matrices
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-convolution-with-the-fft" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The convolution, with the FFT
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-filter" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The filter
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#writing-one-token-at-a-time" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Writing, one token at a time
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-we-measured" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What we measured
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#running-it" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Running it
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+  
+                  
+
+
+  
+  
+
+
+<h1 id="hyena-a-gpt-without-attention">Hyena: a GPT without attention<a class="headerlink" href="#hyena-a-gpt-without-attention" title="Permanent link">&para;</a></h1>
+<p><a href="https://arxiv.org/abs/2302.10866">Hyena</a> (Poli, Massaroli et al., 2023) replaces attention in the block with long
+convolutions, as long as the window, between gates read off the tokens. A convolution over the whole window is
+computed with the fast Fourier transform in <span class="arithmatex">\(O(T \log T)\)</span> operations, where attention's table of scores takes
+<span class="arithmatex">\(O(T^2)\)</span>. <a target="_blank" rel="noopener" href="https://github.com/nenuadrian/mvGPT/blob/main/mvgpt/hyena.py"><code>mvgpt/hyena.py</code></a> writes the paper's operator of order 2 as the authors' code computes it, and <code>GPTConfig(mixer= "hyena")</code> puts it in each block, or in each block but those listed in <code>attention_layers</code>, for a hybrid.</p>
+<h2 id="attention-and-hyena-as-matrices">Attention and Hyena, as matrices<a class="headerlink" href="#attention-and-hyena-as-matrices" title="Permanent link">&para;</a></h2>
+<p>For one head, attention is a matrix set by the input, times the values:</p>
+<div class="arithmatex">\[
+y = A(u)\, v, \qquad A_{ts} = \frac{\exp(q_t \cdot k_s / \sqrt{d_k})}{\sum_{r \le t} \exp(q_t \cdot k_r / \sqrt{d_k})} \;\; (s \le t)
+\]</div>
+<p>The weight token <span class="arithmatex">\(t\)</span> puts on token <span class="arithmatex">\(s\)</span> comes from comparing them, query against key. The paper's operator of order
+<span class="arithmatex">\(N\)</span> is a recurrence of convolutions and gates, starting from the values:</p>
+<div class="arithmatex">\[
+z^1_t = v_t, \qquad z^{n+1}_t = x^n_t\, (h^n * z^n)_t, \qquad y_t = z^{N+1}_t, \qquad (h * z)_t = \sum_{s=0}^{t} h_{t-s}\, z_s
+\]</div>
+<p>The authors' code, for order 2, makes <span class="arithmatex">\(x^1\)</span>, <span class="arithmatex">\(x^2\)</span> and <span class="arithmatex">\(v\)</span> with one projection of <span class="arithmatex">\(3C\)</span> channels and a short
+convolution of 3 taps on each channel (the first convolution of the recurrence), then one long filter <span class="arithmatex">\(h\)</span> between two
+gates, with a skip <span class="arithmatex">\(b\)</span> for each channel:</p>
+<div class="arithmatex">\[
+y_t = x^2_t \Big( \sum_{s \le t} h_{t-s}\, x^1_s\, v_s + b\, x^1_t\, v_t \Big)
+\qquad\Longleftrightarrow\qquad
+y = D_{x^2}\, (S_h + b I)\, D_{x^1}\, v
+\]</div>
+<p><span class="arithmatex">\(D_x\)</span> has <span class="arithmatex">\(x\)</span> on the diagonal, and <span class="arithmatex">\(S_h\)</span>, the convolution as a matrix, has <span class="arithmatex">\(h_{t-s}\)</span> at row <span class="arithmatex">\(t\)</span>, column <span class="arithmatex">\(s\)</span>: it's
+constant along each diagonal, a Toeplitz matrix. So in Hyena, the weight token <span class="arithmatex">\(t\)</span> puts on token <span class="arithmatex">\(s\)</span> is
+<span class="arithmatex">\(x^2_t\, h_{t-s}\, x^1_s\)</span>: the filter at their distance, scaled by a gate at each end. Each of the <span class="arithmatex">\(C\)</span> channels has a
+separate matrix (<code>Hyena.matrices</code>), where the 64 channels of an attention head share their weights.</p>
+<h2 id="the-convolution-with-the-fft">The convolution, with the FFT<a class="headerlink" href="#the-convolution-with-the-fft" title="Permanent link">&para;</a></h2>
+<p>The convolution theorem turns a convolution into a product, frequency by frequency:
+<span class="arithmatex">\(h * z = \mathrm{IFFT}(\mathrm{FFT}(h) \odot \mathrm{FFT}(z))\)</span>. The FFT's convolution is circular, so <code>fft_conv</code> pads
+both to <span class="arithmatex">\(n = 2T\)</span>, and what wraps round lands past the <span class="arithmatex">\(T\)</span> outputs it keeps. For <span class="arithmatex">\(T = 4{,}096\)</span>, the sums written out
+(<code>direct_conv</code>) take 8,390,656 multiply-adds a channel; three transforms take about <span class="arithmatex">\(3 \times \tfrac52 \times n \log_2 n
+\approx\)</span> 800,000 operations.</p>
+<h2 id="the-filter">The filter<a class="headerlink" href="#the-filter" title="Permanent link">&para;</a></h2>
+<p>The long filter is implicit, the paper's equation 7: a small network of the position, times a fade.</p>
+<div class="arithmatex">\[
+h_t = e^{-\alpha_c\, t/(L-1)} \cdot \mathrm{FFN}(p_t), \qquad
+p_t = \Big(\tfrac{t}{L-1},\; \cos\tfrac{2\pi k t}{L},\; -\sin\tfrac{2\pi k t}{L}\Big)_{k=0..15}
+\]</div>
+<p>The network is <span class="arithmatex">\(33 \to 64 \to 64 \to 64 \to C\)</span> with sine activations (frequency from 14, shared, as in the authors'
+code), and <span class="arithmatex">\(\alpha_c\)</span> goes from <span class="arithmatex">\(\ln 100 / 1.5 \approx 3.1\)</span> to <span class="arithmatex">\(\ln 100 / 0.3 \approx 15.4\)</span> across the channels:
+the fastest falls to 1% by 30% of the window, the slowest is at about 5% at the end. That's <span class="arithmatex">\(10{,}560 + 65 \times C\)</span>
+weights for any window: 35,520 for 384 channels, where a filter learned tap by tap would need <span class="arithmatex">\(C \times L\)</span>.</p>
+<h2 id="writing-one-token-at-a-time">Writing, one token at a time<a class="headerlink" href="#writing-one-token-at-a-time" title="Permanent link">&para;</a></h2>
+<p>A Hyena block keeps <span class="arithmatex">\(z = x^1 v\)</span> for each token in the cache, <span class="arithmatex">\(C\)</span> numbers, where attention keeps a key and a value,
+<span class="arithmatex">\(2C\)</span>. A new token's output is the sum of the cached <span class="arithmatex">\(z\)</span> weighted by the filter at each distance, <span class="arithmatex">\(t \times C\)</span> multiply-adds
+after <span class="arithmatex">\(t\)</span> tokens, against attention's <span class="arithmatex">\(2 \times t \times C\)</span>: both grow with the text, and the FFT doesn't help a single token.
+<a href="https://arxiv.org/abs/2310.18780">Laughing Hyena</a> (Massaroli et al., 2023) distils the filters into a recurrence with
+a state of a fixed size.</p>
+<h2 id="what-we-measured">What we measured<a class="headerlink" href="#what-we-measured" title="Permanent link">&para;</a></h2>
+<p><strong>One layer, forward and backward,</strong> on 65,536 tokens a batch (<code>hyena_bench.py</code>). Attention's time per token grows
+with the window, Hyena's barely does. On the Mac's GPU, Hyena is the faster from 1,024 tokens (6.8x at 8,192, on
+16,384 tokens a batch). On an RTX 4090, PyTorch's attention is FlashAttention in bfloat16 on the tensor cores, while
+our FFTs run in float32, and the two cross at about 16,384 tokens: Hyena takes 31.9 ms at 65,536 against attention's
+80.4 ms, 2.5x faster, at 384 channels, and the same at 768. The authors' fused FFT convolution crossed FlashAttention
+between 4K and 8K; <a href="https://arxiv.org/abs/2311.05908">FlashFFTConv</a> (Fu et al., 2023) puts the FFT on the tensor cores.</p>
+<p><strong>Six small models,</strong> 6 blocks of 384 channels, half an hour each on a 4090, 65,536 tokens a step, on FineWeb-Edu
+(<code>hyena_runs.sh</code>, <code>hyena_eval.py</code>):</p>
+<table data-phone="rows" data-columns="4" data-labels="long" role="table">
+<thead role="rowgroup">
+<tr role="row">
+<th role="columnheader"></th>
+<th role="columnheader">attention</th>
+<th role="columnheader">Hyena</th>
+<th role="columnheader">hybrid (attention in block 3)</th>
+</tr>
+</thead>
+<tbody role="rowgroup">
+<tr role="row">
+<td role="cell">1,024 tokens: tokens a second</td>
+<td role="cell" data-label="attention">516K</td>
+<td role="cell" data-label="Hyena">322K</td>
+<td role="cell" data-label="hybrid (attention in block 3)">341K</td>
+</tr>
+<tr role="row">
+<td role="cell">1,024: held-out loss after 30 minutes</td>
+<td role="cell" data-label="attention">3.695</td>
+<td role="cell" data-label="Hyena">3.994</td>
+<td role="cell" data-label="hybrid (attention in block 3)">3.755</td>
+</tr>
+<tr role="row">
+<td role="cell">4,096: tokens a second</td>
+<td role="cell" data-label="attention">437K</td>
+<td role="cell" data-label="Hyena">318K</td>
+<td role="cell" data-label="hybrid (attention in block 3)">333K</td>
+</tr>
+<tr role="row">
+<td role="cell">4,096: held-out loss after 30 minutes</td>
+<td role="cell" data-label="attention">3.734</td>
+<td role="cell" data-label="Hyena">4.065</td>
+<td role="cell" data-label="hybrid (attention in block 3)">3.784</td>
+</tr>
+<tr role="row">
+<td role="cell">4,096: loss in the first and last 256 tokens</td>
+<td role="cell" data-label="attention">3.93, 3.70</td>
+<td role="cell" data-label="Hyena">4.12, 4.20</td>
+<td role="cell" data-label="hybrid (attention in block 3)">3.95, 3.75</td>
+</tr>
+<tr role="row">
+<td role="cell">1,024: random tokens twice, second half copied</td>
+<td role="cell" data-label="attention">17%</td>
+<td role="cell" data-label="Hyena">0%</td>
+<td role="cell" data-label="hybrid (attention in block 3)">63%</td>
+</tr>
+<tr role="row">
+<td role="cell">4,096: pass keys found</td>
+<td role="cell" data-label="attention">22.5%</td>
+<td role="cell" data-label="Hyena">0%</td>
+<td role="cell" data-label="hybrid (attention in block 3)">16.5%</td>
+</tr>
+</tbody>
+</table>
+<p>At equal steps, so on as many tokens, the hybrid learns about as fast as attention and Hyena more slowly; Hyena's
+loss rises across a window of 4,096, so it makes no use of the far end of it at this size. <code>flow.py</code> on "Marie Curie
+was born in Warsaw. Marie Curie was born in": the attention model's head 2 in block 3 puts 0.42 of the weight on
+"Warsaw", and the model says "Warsaw" at 18.4%; the Hyena model says "Paris" at 3.8%.</p>
+<p><strong>Three models of 110M,</strong> episode 19's recipe (12 blocks of 768 channels, windows of 1,024, 3.6B tokens of
+FineWeb-Edu, 36,743 steps of 98,304 tokens), one 4090 each: episode 19's attention model, Hyena, and a hybrid with
+attention in blocks 3 and 9 (<code>--attention-layers 3 9</code>), measured afterwards on one GPU (<code>hyena_eval.py</code>,
+<a target="_blank" rel="noopener" href="https://github.com/nenuadrian/mvGPT/blob/main/evaluate/hellaswag.py"><code>evaluate/hellaswag.py</code></a>, <code>evaluate/bits.py --web</code>):</p>
+<table data-phone="rows" data-columns="4" role="table">
+<thead role="rowgroup">
+<tr role="row">
+<th role="columnheader"></th>
+<th role="columnheader">attention</th>
+<th role="columnheader">Hyena</th>
+<th role="columnheader">hybrid</th>
+</tr>
+</thead>
+<tbody role="rowgroup">
+<tr role="row">
+<td role="cell">tokens a second, training</td>
+<td role="cell" data-label="attention">136K</td>
+<td role="cell" data-label="Hyena">82K</td>
+<td role="cell" data-label="hybrid">88K</td>
+</tr>
+<tr role="row">
+<td role="cell">GB a GPU, training</td>
+<td role="cell" data-label="attention">14.5</td>
+<td role="cell" data-label="Hyena">17.6</td>
+<td role="cell" data-label="hybrid">17.0</td>
+</tr>
+<tr role="row">
+<td role="cell">held-out loss after 3.6B tokens</td>
+<td role="cell" data-label="attention">3.113</td>
+<td role="cell" data-label="Hyena">3.236</td>
+<td role="cell" data-label="hybrid">3.108</td>
+</tr>
+<tr role="row">
+<td role="cell">held-out loss, long pages</td>
+<td role="cell" data-label="attention">2.995</td>
+<td role="cell" data-label="Hyena">3.109</td>
+<td role="cell" data-label="hybrid">2.968</td>
+</tr>
+<tr role="row">
+<td role="cell">loss in the first and last 64 tokens</td>
+<td role="cell" data-label="attention">3.32, 2.96</td>
+<td role="cell" data-label="Hyena">3.28, 3.11</td>
+<td role="cell" data-label="hybrid">3.24, 2.95</td>
+</tr>
+<tr role="row">
+<td role="cell">bits a character, held-out web text</td>
+<td role="cell" data-label="attention">0.956</td>
+<td role="cell" data-label="Hyena">0.989</td>
+<td role="cell" data-label="hybrid">0.949</td>
+</tr>
+<tr role="row">
+<td role="cell">HellaSwag, 10,042 examples</td>
+<td role="cell" data-label="attention">29.45%</td>
+<td role="cell" data-label="Hyena">28.94%</td>
+<td role="cell" data-label="hybrid">29.41%</td>
+</tr>
+<tr role="row">
+<td role="cell">random tokens twice, second half copied</td>
+<td role="cell" data-label="attention">27.4%</td>
+<td role="cell" data-label="Hyena">0%</td>
+<td role="cell" data-label="hybrid">37.5%</td>
+</tr>
+<tr role="row">
+<td role="cell">pass keys found, 256 to 1,016 tokens</td>
+<td role="cell" data-label="attention">68%</td>
+<td role="cell" data-label="Hyena">0%</td>
+<td role="cell" data-label="hybrid">58.5%</td>
+</tr>
+<tr role="row">
+<td role="cell">ms a token, writing after 960</td>
+<td role="cell" data-label="attention">7.4</td>
+<td role="cell" data-label="Hyena">6.2</td>
+<td role="cell" data-label="hybrid">6.4</td>
+</tr>
+<tr role="row">
+<td role="cell">cache, bytes a token</td>
+<td role="cell" data-label="attention">73,728</td>
+<td role="cell" data-label="Hyena">36,864</td>
+<td role="cell" data-label="hybrid">43,008</td>
+</tr>
+</tbody>
+</table>
+<p>Hyena's held-out perplexity is above attention's at all 132 evaluations from step 4,000 on; the hybrid's is below it
+at 121, by about 0.8 for most of the run, and the two end level. The HellaSwag scores are within about what chance
+moves a score on 10,042 examples. The writing times are from the three timed together on an idle machine, three
+times, in both orders, within 0.6 ms; timed beside other jobs, they came out a millisecond apart. The paper's Hyena
+matched GPT on The Pile with 153M parameters against 125M; ours has 111.1M against 110.2M.</p>
+<p><strong>Recall,</strong> multi-query associative recall from <a href="https://arxiv.org/abs/2312.04927">Zoology</a> (Arora et al., 2023):
+models of two blocks on windows of 256 tokens, trained for 30,000 steps of 64 examples with 4 pairs first and up to
+64 by the end (<code>recall.py</code>), at three learning rates. Keys answered right at 4 and 64 pairs, at each model's best rate:</p>
+<table>
+<thead>
+<tr>
+<th>width</th>
+<th>attention</th>
+<th>Hyena</th>
+<th>hybrid</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>64</td>
+<td>100%, 99.9%</td>
+<td>41.5%, 1.1%</td>
+<td>100%, 99.0%</td>
+</tr>
+<tr>
+<td>128</td>
+<td>53.1%, 6.1%</td>
+<td>50.4%, 2.8%</td>
+<td>100%, 99.7%</td>
+</tr>
+<tr>
+<td>256</td>
+<td>51.6%, 6.5%</td>
+<td>53.4%, 4.5%</td>
+<td>100%, 100%</td>
+</tr>
+</tbody>
+</table>
+<p>Attention at 128 and 256 channels stalls at all three rates (3e-4, 1e-3, 3e-3), as Hyena does at all widths: a
+stalled model answers between 0.7 and 4.2 keys an example, however many pairs there are. The hybrid's short
+convolution hands each token the one before it, so a value carries the key, and the attention block has the matching
+left to do. In Zoology, attention solves MQAR from 64 channels up, with four learning rates swept up to 1e-2, so the
+stall at the wider two is more likely our training than attention; gated convolutions need at least as many channels
+as the window has tokens.</p>
+<h2 id="running-it">Running it<a class="headerlink" href="#running-it" title="Permanent link">&para;</a></h2>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>python<span class="w"> </span>-m<span class="w"> </span>pytest<span class="w"> </span>-q<span class="w"> </span>tests/test_hyena.py
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>python<span class="w"> </span>side-quests/hyena/hyena_bench.py<span class="w"> </span>--lengths<span class="w"> </span><span class="m">256</span><span class="w"> </span><span class="m">1024</span><span class="w"> </span><span class="m">4096</span><span class="w"> </span><span class="m">16384</span><span class="w"> </span><span class="m">65536</span><span class="w">           </span><span class="c1"># a layer of each, forward and backward</span>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>torchrun<span class="w"> </span>--standalone<span class="w"> </span>--nproc_per_node<span class="w"> </span><span class="m">1</span><span class="w"> </span>train/pretrain_ddp.py<span class="w"> </span>--steps<span class="w"> </span><span class="m">36743</span><span class="w"> </span>--web<span class="w"> </span>--compile<span class="w"> </span>--block<span class="w"> </span><span class="m">1024</span><span class="w"> </span><span class="se">\</span>
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">  </span>--batch<span class="w"> </span><span class="m">24</span><span class="w"> </span>--accum<span class="w"> </span><span class="m">4</span><span class="w"> </span>--hyena<span class="w"> </span>--name<span class="w"> </span>web-hyena<span class="w">                                        </span><span class="c1"># episode 19's recipe, with Hyena</span>
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>torchrun<span class="w"> </span>--standalone<span class="w"> </span>--nproc_per_node<span class="w"> </span><span class="m">1</span><span class="w"> </span>train/pretrain_ddp.py<span class="w"> </span>--steps<span class="w"> </span><span class="m">36743</span><span class="w"> </span>--web<span class="w"> </span>--compile<span class="w"> </span>--block<span class="w"> </span><span class="m">1024</span><span class="w"> </span><span class="se">\</span>
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">  </span>--batch<span class="w"> </span><span class="m">24</span><span class="w"> </span>--accum<span class="w"> </span><span class="m">4</span><span class="w"> </span>--hyena<span class="w"> </span>--attention-layers<span class="w"> </span><span class="m">3</span><span class="w"> </span><span class="m">9</span><span class="w"> </span>--name<span class="w"> </span>web-hybrid<span class="w">   </span><span class="c1"># and the hybrid</span>
+</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="nv">CUDA_VISIBLE_DEVICES</span><span class="o">=</span><span class="m">1</span><span class="w"> </span>side-quests/hyena/hyena_runs.sh<span class="w">                                 </span><span class="c1"># the six small models, half an hour each</span>
+</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>python<span class="w"> </span>side-quests/hyena/hyena_eval.py<span class="w"> </span>checkpoints/small-*-4096/model.pt<span class="w">               </span><span class="c1"># loss by position, copying, pass keys, writing</span>
+</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>python<span class="w"> </span>side-quests/hyena/hyena_eval.py<span class="w"> </span>checkpoints/pretrain-web/model.pt<span class="w"> </span>checkpoints/web-hyena/model.pt<span class="w"> </span>checkpoints/web-hybrid/model.pt
+</span><span id="__span-0-10"><a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>python<span class="w"> </span>evaluate/hellaswag.py<span class="w"> </span>checkpoints/web-hyena/model.pt<span class="w">                            </span><span class="c1"># and bits.py MODEL.pt ... --web</span>
+</span><span id="__span-0-11"><a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>python<span class="w"> </span>side-quests/hyena/flow.py<span class="w"> </span>ATTENTION.pt<span class="w"> </span>HYENA.pt<span class="w"> </span><span class="s2">"Marie Curie was born in Warsaw. Marie Curie was born in"</span><span class="w"> </span>--layer<span class="w"> </span><span class="m">3</span><span class="w"> </span>--head<span class="w"> </span><span class="m">2</span>
+</span><span id="__span-0-12"><a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>python<span class="w"> </span>side-quests/hyena/recall.py<span class="w"> </span>--steps<span class="w"> </span><span class="m">30000</span><span class="w"> </span>--lrs<span class="w"> </span>1e-3<span class="w">                            </span><span class="c1"># multi-query associative recall</span>
+</span></code></pre></div>
+
+
+
+
+
+
+
+  
+  
+
+
+
+
+
+
+                
+  
+<footer class="docs-foot">
+  
+    <nav class="docs-pager" aria-label="Previous and next page">
+      
+        <a href="../long-context/" rel="prev">
+          <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>A longer context</span>
+        </a>
+      
+      
+        <a href="../linear-attention/" rel="next">
+          <span>Linear attention</span>
+          <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="m6 3 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+      
+    </nav>
+  
+  <div class="docs-links">
+    <a href="https://github.com/nenuadrian/mvGPT/edit/main/docs/hyena.md">Edit this page</a>
+    
+      <a class="docs-push" href="https://github.com/nenuadrian/mvGPT">GitHub</a>
+    
+      <a href="https://discord.gg/VYERpfXXru">Discord</a>
+    
+      <a href="https://huggingface.co/nenuadrian/mvGPT">Hugging Face</a>
+    
+      <a href="https://www.youtube.com/playlist?list=PLR-9Y4UPbi8n5DURn9WMeMu3V_EJ7GD-A">The series on YouTube</a>
+    
+      <a href="https://nanommo.github.io">nanoMMO</a>
+    
+      <a href="https://smollergraph.github.io">smollerGraph</a>
+    
+  </div>
+</footer>
+
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+      <div class="md-progress" data-md-component="progress" role="progressbar"></div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.tabs", "navigation.tabs.sticky", "navigation.instant", "navigation.instant.progress", "navigation.tracking", "navigation.sections", "toc.follow", "search.suggest", "search.highlight", "content.code.copy", "content.tabs.link"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+        <script src="../assets/javascripts/hello.js?v=9061bbb05b"></script>
+      
+        <script src="../assets/javascripts/search-key.js?v=4ded079394"></script>
+      
+        <script src="../assets/javascripts/zoom.js?v=0ee1c72d0f"></script>
+      
+        <script src="../assets/javascripts/diagrams.js?v=c6a3fa3bec"></script>
+      
+        <script src="../assets/javascripts/math.js?v=cc7582b582"></script>
+      
+        <script src="../assets/javascripts/tables.js?v=05f89cd2da"></script>
+      
+        <script src="../assets/javascripts/home.js?v=5939b3649f"></script>
+      
+        <script src="../assets/javascripts/model.js?v=7063450898"></script>
+      
+        <script src="../assets/javascripts/chat.js?v=36acc19bef"></script>
+      
+    
+  </body>
+</html>
