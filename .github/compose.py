@@ -20,7 +20,7 @@ from pathlib import Path
 SITE = "https://mvgpt.nenuadrian.com/"
 # Files of the series that the docs have too, or that this script writes.
 REPLACED = {"index.html", "404.html", "sitemap.xml", "sitemap-index.xml", "robots.txt"}
-# Pages of the docs that were the series' own, and which its visitor statistics count.
+# Pages of the docs that were the series' own, and which the visitor statistics count.
 COUNTED = ["index.html", "about/index.html", "try/index.html"]
 EPISODES = re.compile(r"(<!-- episodes -->).*?(<!-- /episodes -->)", re.S)
 GOOGLE = re.compile(r"<script[^>]*googletagmanager.*?</script>\s*<script>.*?</script>", re.S)

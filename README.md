@@ -10,7 +10,7 @@ deploy replaces what's here.
 
 | Branch | What it has | Where it comes from |
 |---|---|---|
-| `docs` | the home page, the chat with the model and the docs | [`docs/`](https://github.com/nenuadrian/mvGPT/tree/main/docs) in nenuadrian/mvGPT, pushed by its workflow |
+| `docs` | the home page, the chat with the model and the docs | [`docs/`](https://github.com/nenuadrian/mvGPT/tree/main/docs) in nenuadrian/mvGPT, pushed by the workflow there |
 | `main` | the episodes | the repository the videos are made in |
 
 A push to one of them runs `.github/workflows/pages.yml`, where `.github/compose.py` joins them. It
